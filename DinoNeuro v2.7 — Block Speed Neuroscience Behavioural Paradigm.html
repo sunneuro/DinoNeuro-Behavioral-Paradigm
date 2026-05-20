@@ -1,0 +1,3461 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DinoNeuro v2.7 — Neuroscience Behavioural Paradigm</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #f7f6f3;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .screen.hidden {
+      display: none;
+    }
+
+    /* Registration */
+    #screen-reg {
+      background: #f7f6f3;
+      flex-direction: column;
+    }
+
+    .reg-card {
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.10);
+      border-radius: 14px;
+      padding: 2.5rem 2.5rem 2rem;
+      width: 440px;
+    }
+
+    .reg-card h1 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #1a1a18;
+    }
+
+    .reg-card .sub {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 1.75rem;
+    }
+
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #5f5e5a;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      border-radius: 8px;
+      font-size: 14px;
+      color: #1a1a18;
+      background: #fff;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: #1D9E75;
+      box-shadow: 0 0 0 3px rgba(29, 158, 117, 0.12);
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field-row .field label {
+      min-height: 34px;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .btn-start {
+      width: 100%;
+      padding: 11px;
+      background: #1a1a18;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+
+    .btn-start:hover {
+      background: #333;
+    }
+
+    .version-tag {
+      font-size: 11px;
+      color: #bbb;
+      text-align: center;
+      margin-top: 1rem;
+    }
+
+    /* Practice / Ready */
+    #screen-practice,
+    #screen-ready {
+      background: #1a1a18;
+      flex-direction: column;
+      gap: 1rem;
+      text-align: center;
+      color: #fff;
+    }
+
+    #screen-practice h2,
+    #screen-ready h2 {
+      font-size: 22px;
+      font-weight: 500;
+    }
+
+    #screen-practice p,
+    #screen-ready p {
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.6);
+      max-width: 460px;
+      line-height: 1.7;
+    }
+
+    .key-hint {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      padding: 4px 14px;
+      font-size: 13px;
+    }
+
+    .btn-proceed {
+      padding: 10px 28px;
+      background: #1D9E75;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-proceed:hover {
+      background: #178a65;
+    }
+
+    #practice-timer {
+      font-size: 32px;
+      font-weight: 700;
+      color: #EF9F27;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Game screen */
+    #screen-game {
+      background: #fff;
+      flex-direction: column;
+      padding: 0;
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+
+    /* HUD */
+    #hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 20px;
+      background: #fff;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      flex-shrink: 0;
+      gap: 12px;
+      position: relative;
+      z-index: 20;
+    }
+
+    .hud-left {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: nowrap;
+    }
+
+    .hud-item {
+      min-width: 0;
+    }
+
+    .hud-label {
+      color: #aaa;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .hud-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1a1a18;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .hud-phase {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: #E1F5EE;
+      color: #0F6E56;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .hud-phase.practice {
+      background: #FAEEDA;
+      color: #854F0B;
+    }
+
+    #event-ticker {
+      font-size: 11px;
+      font-weight: 600;
+      min-width: 160px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Pause / End buttons -- double-click required */
+    .hud-btn {
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid;
+      white-space: nowrap;
+      transition: background 0.15s;
+      user-select: none;
+    }
+
+    /* Pause overlay */
+    #pause-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(26, 26, 24, 0.82);
+      z-index: 10;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 1rem;
+      color: #fff;
+      pointer-events: none;
+    }
+
+    #pause-overlay.active {
+      display: flex;
+    }
+
+    #pause-overlay h2 {
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    #pause-overlay p {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    /* Rest Overlay */
+    #rest-overlay-card {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 2.5rem;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+      max-width: 500px;
+      backdrop-filter: blur(8px);
+    }
+    #rest-timer-display {
+      font-size: 64px;
+      font-weight: 700;
+      color: #1D9E75;
+      margin-top: 1.5rem;
+      font-feature-settings: "tnum";
+      letter-spacing: -1px;
+    }
+
+    /* Canvas */
+    #canvas-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    canvas#game-canvas {
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    /* Quota bar */
+    #quota-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 6px 20px;
+      background: #f7f6f3;
+      border-top: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .quota-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: #5f5e5a;
+    }
+
+    .quota-pip {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ddd;
+      flex-shrink: 0;
+    }
+
+    .quota-pip.done {
+      background: #1D9E75;
+    }
+
+    .quota-pip.partial {
+      background: #EF9F27;
+    }
+
+    .quota-pip.nearmiss {
+      background: #8B5CF6;
+    }
+
+    .quota-count {
+      font-weight: 700;
+    }
+
+    /* End screen */
+    #screen-end {
+      background: #0A0F1E;
+      flex-direction: column;
+      padding: 24px;
+    }
+
+    .end-card {
+      background: #111827;
+      border-radius: 16px;
+      border: 1px solid #1E2D45;
+      width: 960px;
+      /* Wider card to fit two columns side-by-side */
+      box-shadow: 0 32px 64px rgba(0, 0, 0, 0.8);
+      overflow: hidden;
+    }
+
+    .end-header {
+      background: linear-gradient(135deg, #0F1C36 0%, #0D2240 100%);
+      border-bottom: 1px solid #1E2D45;
+      padding: 22px 28px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .end-header h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #F8FAFC;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .end-header .session-badge {
+      font-size: 11px;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      color: #38BDF8;
+      background: rgba(56, 189, 248, 0.08);
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    .participant-strip {
+      background: #0D1525;
+      border-bottom: 1px solid #1E2D45;
+      padding: 10px 28px;
+      display: flex;
+      gap: 28px;
+      font-size: 12px;
+    }
+
+    .participant-strip .pi {
+      color: #64748B;
+    }
+
+    .participant-strip .pv {
+      color: #94A3B8;
+      font-weight: 600;
+      margin-left: 5px;
+    }
+
+    .summary-tiles {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: #1E2D45;
+      border-bottom: 1px solid #1E2D45;
+    }
+
+    .tile {
+      background: #111827;
+      padding: 14px 16px;
+      text-align: center;
+    }
+
+    .tile .tv {
+      font-size: 22px;
+      font-weight: 700;
+      color: #38BDF8;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .tile .tl {
+      font-size: 11px;
+      color: #64748B;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    /* Split body layout grid */
+    .end-body-grid {
+      display: grid;
+      grid-template-columns: 530px 350px;
+      gap: 24px;
+      padding: 24px 28px;
+      border-bottom: 1px solid #1A2332;
+    }
+
+    .end-left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .end-right-col {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .end-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748B;
+      margin-bottom: 12px;
+    }
+
+    .psycho-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .psycho-card {
+      background: #0D1525;
+      border: 1px solid #1E2D45;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .psycho-card.full {
+      grid-column: 1 / -1;
+    }
+
+    .psycho-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .psycho-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748B;
+    }
+
+    .psycho-value {
+      font-size: 20px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      color: #F8FAFC;
+    }
+
+    .psycho-sd {
+      font-size: 11px;
+      color: #475569;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .bipolar-track {
+      height: 10px;
+      background: #1E2D45;
+      border-radius: 5px;
+      position: relative;
+      margin-bottom: 6px;
+    }
+
+    .bipolar-fill {
+      height: 100%;
+      position: absolute;
+      top: 0;
+      border-radius: 5px;
+      z-index: 1;
+    }
+
+    .bipolar-center-line {
+      position: absolute;
+      left: 50%;
+      top: -3px;
+      bottom: -3px;
+      width: 2px;
+      background: #38BDF8;
+      transform: translateX(-50%);
+      z-index: 3;
+      border-radius: 1px;
+    }
+
+    .bipolar-needle {
+      position: absolute;
+      top: -5px;
+      width: 4px;
+      height: 20px;
+      background: #F8FAFC;
+      transform: translateX(-50%);
+      z-index: 4;
+      border-radius: 2px;
+      box-shadow: 0 0 8px rgba(248, 250, 252, 0.6);
+    }
+
+    .bar-track {
+      height: 10px;
+      background: #1E2D45;
+      border-radius: 5px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 5px;
+    }
+
+    .bar-oce {
+      background: linear-gradient(90deg, #10B981, #34D399);
+    }
+
+    .bar-front {
+      background: linear-gradient(90deg, #F59E0B, #FBBF24);
+    }
+
+    .bar-rear {
+      background: linear-gradient(90deg, #8B5CF6, #A78BFA);
+    }
+
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .scale-labels .optimal {
+      color: #38BDF8;
+    }
+
+    .timing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .timing-card {
+      background: #0D1525;
+      border: 1px solid #1E2D45;
+      border-radius: 8px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .timing-card .tv {
+      font-size: 16px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      color: #CBD5E1;
+    }
+
+    .timing-card .tl {
+      font-size: 10px;
+      color: #475569;
+      letter-spacing: 0.06em;
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    .timing-card .sub {
+      font-size: 10px;
+      color: #334155;
+      margin-top: 2px;
+    }
+
+    /* Scrollable quota styling */
+    .quota-box {
+      background: #0D1525;
+      border: 1px solid #1E2D45;
+      border-radius: 10px;
+      padding: 16px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      flex: 1;
+    }
+
+    .quota-scroll-container {
+      flex: 1;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+
+    .quota-scroll-container::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .quota-scroll-container::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.01);
+      border-radius: 3px;
+    }
+
+    .quota-scroll-container::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.15);
+      border-radius: 3px;
+    }
+
+    .quota-scroll-container::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.35);
+    }
+
+    .quota-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .quota-table td {
+      padding: 8px 4px;
+      font-size: 12px;
+      border-bottom: 1px solid #1A2332;
+      vertical-align: middle;
+      color: #94A3B8;
+    }
+
+    .quota-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .quota-table .ev-count {
+      text-align: right;
+    }
+
+    .ev-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .ev-badge.ok {
+      background: rgba(16, 185, 129, 0.12);
+      color: #10B981;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .ev-badge.warn {
+      background: rgba(245, 158, 11, 0.12);
+      color: #F59E0B;
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    .ev-badge.nearmiss {
+      background: rgba(139, 92, 246, 0.12);
+      color: #A78BFA;
+      border: 1px solid rgba(139, 92, 246, 0.25);
+    }
+
+    .end-footer {
+      padding: 18px 28px;
+      display: flex;
+      gap: 10px;
+      background: #0D1525;
+      border-radius: 0 0 16px 16px;
+    }
+
+    .btn-export {
+      flex: 1;
+      padding: 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      letter-spacing: 0.01em;
+    }
+
+    .btn-export {
+      background: linear-gradient(135deg, #0EA5E9, #0284C7);
+      color: #fff;
+    }
+
+    .btn-export:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-export.secondary {
+      background: #1E2D45;
+      color: #94A3B8;
+      border: 1px solid #2D3F58;
+    }
+
+    .btn-export.secondary:hover {
+      background: #2D3F58;
+    }
+
+    /* #38 -- Settings gear dropdown */
+    #settings-wrap {
+      position: relative;
+    }
+
+    #btn-settings {
+      background: transparent;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 15px;
+      cursor: pointer;
+      color: #5f5e5a;
+      transition: background 0.15s;
+    }
+
+    #btn-settings:hover {
+      background: #f0f0ec;
+    }
+
+    #settings-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 32px;
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+      min-width: 180px;
+      z-index: 50;
+      overflow: hidden;
+    }
+
+    #settings-menu.open {
+      display: block;
+    }
+
+    .settings-item {
+      display: block;
+      width: 100%;
+      padding: 11px 16px;
+      background: transparent;
+      border: none;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      color: #1a1a18;
+    }
+
+    .settings-item:hover {
+      background: #f7f6f3;
+    }
+
+    .settings-item.danger {
+      color: #A32D2D;
+    }
+
+    .settings-item.danger:hover {
+      background: #FCEBEB;
+    }
+
+    .settings-divider {
+      border: none;
+      border-top: 1px solid rgba(0, 0, 0, 0.06);
+      margin: 4px 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- REGISTRATION -->
+  <div class="screen" id="screen-reg">
+    <div>
+      <div class="reg-card">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px;">
+          <h1 style="margin: 0; font-size: 20px;">DinoNeuro v2.7</h1>
+          <canvas id="welcome-decor" width="340" height="70" style="width:170px;height:35px;"></canvas>
+        </div>
+        <p class="sub" style="margin-top: 0; margin-bottom: 1.75rem;">Neuroscience Behavioural Paradigm &nbsp;·&nbsp; Complete all fields before starting</p>
+        <div class="field"><label>Participant name</label><input type="text" id="reg-name" placeholder="Full name"
+            autocomplete="off"></div>
+        <div class="field-row">
+          <div class="field"><label>Participant ID</label><input type="text" id="reg-id" placeholder="e.g. P001"
+              autocomplete="off"></div>
+          <div class="field"><label>Age</label><input type="number" id="reg-age" min="10" max="90" placeholder="years">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Sex</label>
+            <select id="reg-sex">
+              <option value="">— select —</option>
+              <option>Male</option>
+              <option>Female</option>
+              <option>Non-binary</option>
+              <option>Prefer not to say</option>
+            </select>
+          </div>
+          <div class="field"><label>Condition</label>
+            <select id="reg-condition" onchange="toggleConditionOther()">
+              <option value="">— select —</option>
+              <option>Control</option>
+              <option>Preprandial</option>
+              <option>Postprandial</option>
+              <option>Caffeine</option>
+              <option>Placebo</option>
+              <option>Other</option>
+            </select>
+            <div id="reg-condition-other-wrap" style="display: none; margin-top: 6px;">
+              <input type="text" id="reg-condition-other" placeholder="Specify condition" autocomplete="off" style="width: 100%; border: 1px solid rgba(0,0,0,0.15); border-radius: 6px; padding: 6px 10px; font-size: 13px; color: #1a1a18; box-sizing: border-box; background: #fff;">
+            </div>
+          </div>
+        </div>
+        <div class="field"><label>Notes (optional)</label><input type="text" id="reg-notes"
+            placeholder="handedness, medication, sleep hours, etc."></div>
+        <div class="settings-divider" style="margin: 15px 0;"></div>
+        <h3 style="margin: 0 0 10px 0; color: #fff; font-size: 14px; font-weight: 600;">Block Settings</h3>
+        <div class="field-row">
+          <div class="field"><label>Block Speeds (comma-separated)</label><input type="text" id="reg-block-sequence" value="8, 12, 16, 20, 24, 28" autocomplete="off"></div>
+          <div class="field"><label>Trials Per Block</label><input type="number" id="reg-block-trials" value="180" min="10" max="500"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Inter-Block Rests (sec, comma-separated)</label><input type="text" id="reg-inter-block-rests" value="60, 60, 90, 120, 120" autocomplete="off"></div>
+          <div class="field"><label>Mid-Block Rest (sec)</label><input type="number" id="reg-mid-block-rest" value="60" min="0" max="300"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Adaptation Duration (sec)</label><input type="number" id="reg-adaptation-dur" value="60" min="5" max="300"></div>
+        </div>
+        <button class="btn-start" onclick="startRegistration()">Begin practice run →</button>
+      </div>
+      <div class="version-tag">DinoNeuro v2.7 &nbsp;·&nbsp; Standalone offline &nbsp;·&nbsp; Fixed-seed paradigm</div>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="screen-practice">
+    <h2>Practice run — 2 minutes</h2>
+    <p>Get familiar with the game. This run is <strong style="color:#EF9F27">not recorded</strong>.<br>
+      Collisions restart automatically — practice continues for the full 2 minutes.</p>
+    <p style="margin-top:0.25rem">
+      <span class="key-hint">Space / ↑</span>&nbsp; Jump &nbsp;&nbsp;
+      <span class="key-hint">Space (mid-air)</span>&nbsp; Double jump &nbsp;&nbsp;
+      <span class="key-hint">↓</span>&nbsp; Duck under birds
+    </p>
+    <div id="practice-timer">2:00</div>
+    <button class="btn-proceed" onclick="beginPractice()">Start practice</button>
+    <button onclick="skipPractice()"
+      style="background:transparent;border:none;color:rgba(255,255,255,0.35);font-size:13px;cursor:pointer;margin-top:0.25rem;text-decoration:underline">Skip
+      practice and go straight to experiment</button>
+  </div>
+
+  <!-- REST OVERLAY -->
+  <div class="screen hidden" id="screen-rest">
+    <div id="rest-overlay-card">
+      <h2 id="rest-phase-label" style="color: #1D9E75; font-size: 28px; font-weight: 600; margin: 0 0 10px 0;">Please sit back and relax.</h2>
+      <p id="rest-subtitle" style="color: rgba(255, 255, 255, 0.7); font-size: 15px; margin: 0; line-height: 1.5;">The next block will start automatically.</p>
+      <div id="rest-timer-display">1:00</div>
+    </div>
+  </div>
+
+  <!-- READY -->
+  <div class="screen hidden" id="screen-ready">
+    <h2>Practice complete</h2>
+    <p>The recorded experiment session will now begin.<br>
+      Session ends when all event quotas are reached or after 20 minutes.<br>
+      The experimenter can pause or end early using the HUD buttons.</p>
+    <p style="color:rgba(255,255,255,0.4);font-size:13px;margin-top:0.25rem">Press Space or click below to start.</p>
+    <button class="btn-proceed" onclick="beginExperiment()">Start experiment</button>
+  </div>
+
+  <!-- GAME -->
+  <div class="screen hidden" id="screen-game">
+    <div id="hud">
+      <div class="hud-left">
+        <div class="hud-item">
+          <div class="hud-label">Score (run / session)</div>
+          <div class="hud-val" id="hud-score">0 / 0</div>
+        </div>
+        <div class="hud-item">
+          <div class="hud-label">Run</div>
+          <div class="hud-val" id="hud-run">—</div>
+        </div>
+        <div class="hud-item">
+          <div class="hud-label">Time</div>
+          <div class="hud-val" id="hud-time">0:00</div>
+        </div>
+        <div class="hud-item">
+          <div class="hud-label">Speed</div>
+          <div class="hud-val" id="hud-speed">6.0</div>
+        </div>
+        <div class="hud-item">
+          <div class="hud-label">FPS</div>
+          <div class="hud-val" id="hud-fps">—</div>
+        </div>
+        <div class="hud-item">
+          <div class="hud-label">Trials</div>
+          <div class="hud-val" id="hud-trials">0</div>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div id="event-ticker" style="color:#aaa">—</div>
+        <div class="hud-phase practice" id="hud-phase">PRACTICE</div>
+        <div id="settings-wrap">
+          <button id="btn-settings" onclick="toggleSettings(event)" title="Session settings">⚙</button>
+          <div id="settings-menu">
+            <button class="settings-item" onclick="settingsPause()">⏸ Pause session</button>
+            <hr class="settings-divider">
+            <button class="settings-item danger" onclick="settingsEnd()">⏹ End session</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause overlay -->
+    <div id="pause-overlay">
+      <div style="pointer-events:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1rem">
+        <h2>Session paused</h2>
+        <p>Click Resume below &nbsp;·&nbsp; or double-click <strong>Space</strong></p>
+        <button onclick="resumeGame()"
+          style="padding:10px 28px;background:#1D9E75;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer">Resume</button>
+      </div>
+    </div>
+
+    <div id="canvas-wrap"><canvas id="game-canvas" width="1200" height="320"></canvas></div>
+    <div id="quota-bar"></div>
+  </div>
+
+  <!-- END SCREEN -->
+  <div class="screen hidden" id="screen-end">
+    <div class="end-card">
+      <!-- Header -->
+      <div class="end-header" style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: 100%; box-sizing: border-box; padding: 22px 28px 18px;">
+        <h2 style="margin: 0; font-size: 18px; font-weight: 700; color: #F8FAFC; text-align: left;">
+          DinoNeuro v2.7 — Session Complete
+        </h2>
+        <div style="display: flex; align-items: center; justify-content: center;">
+          <canvas id="end-decor" width="340" height="70" style="width: 170px; height: 35px;"></canvas>
+        </div>
+        <div style="display: flex; justify-content: flex-end; align-items: center;">
+          <span class="session-badge" id="end-badge"></span>
+        </div>
+      </div>
+      <!-- Participant strip -->
+      <div class="participant-strip" id="end-participant"></div>
+      <!-- Summary tiles -->
+      <div class="summary-tiles" id="end-tiles"></div>
+
+      <!-- Split Columns Body -->
+      <div class="end-body-grid">
+        <!-- Left Column: Metrics & Thresholds -->
+        <div class="end-left-col">
+          <div>
+            <div class="end-section-title">Psychometric Indices</div>
+            <div class="psycho-grid" id="end-psycho"></div>
+          </div>
+          <div>
+            <div class="end-section-title">Timing Thresholds (mean · successful jumps only)</div>
+            <div class="timing-grid" id="end-timing"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: Scrollable Event Quotas -->
+        <div class="end-right-col">
+          <div class="end-section-title">Event Quotas</div>
+          <div class="quota-box">
+            <div class="quota-scroll-container">
+              <table class="quota-table" id="end-events"></table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="end-footer">
+        <button class="btn-export" onclick="exportAll()">⬇ Export All Data (CSV)</button>
+        <button class="btn-export secondary" onclick="exportBehaviorOnlyCSV()">Export Behavioral Only CSV</button>
+        <button class="btn-export secondary" onclick="exportBehaviorOnlySummaryCSV()">Export Behavioral Only Summary</button>
+        <button class="btn-export secondary" onclick="exportBehaviorOnlyBinnedSummaryCSV()">Export Binned Behavioral Summary</button>
+        <button class="btn-export secondary" onclick="exportTrialCSV()">Trial CSV only</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.onerror = function (msg, src, line, col, err) {
+      var d = document.getElementById('err-display');
+      if (!d) { d = document.createElement('div'); document.body.appendChild(d); }
+      d.style.cssText = 'display:block;position:fixed;top:0;left:0;right:0;bottom:0;background:#c00;color:#fff;font-size:14px;padding:20px;z-index:99999;white-space:pre-wrap;';
+      d.textContent = 'ERROR: ' + msg + ' Line:' + line + ' Col:' + col;
+      return false;
+    };
+    window.addEventListener('unhandledrejection', function (e) {
+      var d = document.getElementById('err-display');
+      if (!d) { d = document.createElement('div'); document.body.appendChild(d); }
+      d.style.cssText = 'display:block;position:fixed;top:0;left:0;right:0;bottom:0;background:#900;color:#fff;font-size:14px;padding:20px;z-index:99999;white-space:pre-wrap;';
+      d.textContent = 'PROMISE ERROR: ' + (e.reason ? e.reason.toString() : 'unknown');
+    });
+
+    const C = {
+      W: 1200, H: 320,
+      GROUND_Y: 260,
+      GRAVITY: 0.55,
+      JUMP_VEL: -13.5,
+      // #11: double jump caps velocity rather than re-launching
+      // If dino is falling (vy > 0), arrest to -4.5 (modest lift)
+      // If dino is still rising (vy < 0), do nothing (already going up)
+      DOUBLE_JUMP_VEL_CAP: -4.5,
+      SPEED_INIT: 6,
+      SPEED_MAX: 25,
+      SPEED_ACCEL: 0.001,
+      DINO_X: 80,
+      DINO_W: 44, DINO_H: 56,
+      DUCK_W: 60, DUCK_H: 30,
+      OBS_QUOTA: 30,
+      SESSION_MAX_MS: 20 * 60 * 1000,
+      PRACTICE_MAX_MS: 2 * 60 * 1000,
+      FPS: 60,
+      SCORE_SCALE: 0.025,
+      PTERO_MIN_SCORE: 200,  // #21 reduced from 500
+      SEED: 42,
+      U: 2,    // sprite pixel unit
+    };
+
+    /*    Seeded RNG (mulberry32)                                     */
+    function makeRNG(seed) {
+      let s = seed >>> 0;
+      return () => {
+        s = (s + 0x6D2B79F5) >>> 0;
+        let t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    /*    State                                                      */
+    let participant = {}, sessionId = '';
+    let rng = makeRNG(C.SEED);
+
+    let G = {
+      phase: 'practice',
+      running: false,
+      paused: false,
+      runIndex: 0,
+      trialIndex: 0,
+      score: 0,
+      sessionScore: 0,
+      sessionStart: null,
+      practiceStart: null,
+      runStart: null,
+      lastFrame: null,
+      lastFrameTime: null,
+      accumulator: 0,
+      animId: null,
+      speed: C.SPEED_INIT,
+      lastSpeedInt: 6,
+      frameCount: 0,
+      distanceRan: 0,
+      collisionFlash: 0,
+      practiceTimerInterval: null,
+      collisionTimeout: null,
+      restInterval: null,
+      // #30 pause-resistant timing
+      totalPausedMs: 0,
+      pauseStart: null,
+      runPausedMs: 0,
+      wasThisRunPaused: false,
+      // Block-specific tracking
+      activeBlockIndex: 0,
+      blockSpeeds: [],
+      blockTrialsLogged: 0,
+      trialsTarget: 180,
+      isAdaptation: false,
+      adaptationDurationMs: 60000,
+      adaptationStartT: null,
+      restDurationMs: 60000,
+      restStartT: null,
+      inRest: false,
+      inCollisionPause: false,
+    };
+
+    /*    Dino state                                                 */
+    let D = {
+      y: C.GROUND_Y, vy: 0,
+      onGround: true, jumping: false, ducking: false,
+      canDoubleJump: false, hasDoubleJumped: false,
+      // Press tracking
+      firstPressTime: null, firstPressObsId: null,
+      secondPressTime: null, secondPressAirborne: false,
+      // #12  -  ground second press persists independently of frame window
+      groundSecondPressRecorded: false,
+      groundSecondPressTime: null,
+      // Landing
+      landTime: null,
+    };
+
+    /*    Obstacles                                                  */
+    let obstacles = [], nextObsIn = 80, obsIdCounter = 0;
+
+    /*    Data                                                       */
+    let trials = [], runs = [], currentRunTrials = [], speedLog = [];
+    let lastSpeedLogTime = 0;
+
+    /*    Pause/End double-click state                               */
+    let pauseClickTimer = null;
+    let endClickTimer = null;
+    const DBL_CLICK_MS = 500;
+
+    /*    Event quotas                                               */
+    const EV = {
+      S2a_success_cactus: 0,
+      S2b_success_ptero: 0,
+      S3_2click_in_air: 0,
+      S3B_nearmiss_airborne: 0,
+      S3B_anticipatory_airborne: 0,
+      S6a_collision_cactus: 0,
+      S6a_collision_ptero: 0,
+      S6b_descent_cactus: 0,
+      S6b_descent_ptero: 0,
+      S6c_no_jump_cactus: 0,
+      S6c_no_jump_ptero: 0,
+      S6d_conflict_move_duck: 0,
+      S6e_conflict_move_jump: 0,
+    };
+    const EV_LABELS = {
+      S2a_success_cactus: 'Successful jump (cactus)',
+      S2b_success_ptero: 'Successful avoid (pterodactyl)',
+      S3_2click_in_air: '2click in air',
+      S3B_nearmiss_airborne: 'Near-miss airborne',
+      S3B_anticipatory_airborne: 'Anticipatory 2click (TTC > 120ms)',
+      S6a_collision_cactus: 'Collision (Cactus  -  front/ascent)',
+      S6a_collision_ptero: 'Collision (Ptero  -  front/ascent)',
+      S6b_descent_cactus: 'Collision (Cactus  -  descent)',
+      S6b_descent_ptero: 'Collision (Ptero  -  descent)',
+      S6c_no_jump_cactus: 'Collision (Cactus  -  no jump)',
+      S6c_no_jump_ptero: 'Collision (Ptero  -  no jump)',
+      S6d_conflict_move_duck: 'Conflict Error (Move: Duck)',
+      S6e_conflict_move_jump: 'Conflict Error (Move: Jump)',
+    };
+
+    /*    Canvas                                                     */
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function show(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    /*                                                                
+       REGISTRATION
+                                                                       */
+    function toggleConditionOther() {
+      const sel = document.getElementById('reg-condition');
+      const wrap = document.getElementById('reg-condition-other-wrap');
+      if (sel.value === 'Other') {
+        wrap.style.display = 'block';
+        document.getElementById('reg-condition-other').focus();
+      } else {
+        wrap.style.display = 'none';
+      }
+    }
+
+    function startRegistration() {
+      const name = document.getElementById('reg-name').value.trim();
+      const id = document.getElementById('reg-id').value.trim();
+      const age = document.getElementById('reg-age').value;
+      const sex = document.getElementById('reg-sex').value;
+      let cond = document.getElementById('reg-condition').value;
+      if (cond === 'Other') {
+        cond = document.getElementById('reg-condition-other').value.trim();
+      }
+      if (!name || !id || !age || !sex || !cond) { alert('Please complete all required fields.'); return; }
+      
+      const blockSeqRaw = document.getElementById('reg-block-sequence').value;
+      const blockSeq = blockSeqRaw.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+      const trialsTarget = parseInt(document.getElementById('reg-block-trials').value);
+      const adaptationDur = parseInt(document.getElementById('reg-adaptation-dur').value) * 1000;
+      const interBlockRestsRaw = document.getElementById('reg-inter-block-rests').value;
+      const interBlockRests = interBlockRestsRaw.split(',').map(s => parseFloat(s.trim()) * 1000).filter(n => !isNaN(n) && n >= 0);
+
+      if (!blockSeq.length || isNaN(trialsTarget) || isNaN(adaptationDur) || !interBlockRests.length) {
+        alert('Please provide valid block configuration values.');
+        return;
+      }
+
+      G.blockSpeeds = blockSeq;
+      G.trialsTarget = trialsTarget;
+      G.adaptationDurationMs = adaptationDur;
+      G.interBlockRests = interBlockRests;
+      G.restDurationMs = interBlockRests[0];
+
+      participant = {
+        name, id, age: parseInt(age), sex, condition: cond,
+        notes: document.getElementById('reg-notes').value.trim()
+      };
+      const now = new Date();
+      let cleanSex = '';
+      if (sex === 'Male') cleanSex = 'M';
+      else if (sex === 'Female') cleanSex = 'F';
+      else if (sex === 'Non-binary') cleanSex = 'NB';
+      else if (sex === 'Prefer not to say') cleanSex = 'PNS';
+      else cleanSex = sex.replace(/[^a-zA-Z0-9]/g, '');
+
+      const cleanCond = cond.replace(/[^a-zA-Z0-9]/g, '');
+      sessionId = cleanCond + '_' + cleanSex + '_' + id + '_' + now.toISOString().slice(0, 10) + '_' +
+        now.toTimeString().slice(0, 5).replace(':', '');
+      show('screen-practice');
+    }
+
+    /*                                                                
+       PRACTICE
+                                                                       */
+    function skipPractice() {
+      // Cancel any running practice timer
+      if (G.practiceTimerInterval) clearInterval(G.practiceTimerInterval);
+      if (G.animId) cancelAnimationFrame(G.animId);
+      G.running = false;
+      show('screen-ready');
+    }
+
+    function beginPractice() {
+      G.phase = 'practice';
+      G.practiceStart = performance.now();
+      G.totalPausedMs = 0;
+      G.pauseStart = null;
+      show('screen-game');
+      document.getElementById('hud-phase').textContent = 'PRACTICE';
+      document.getElementById('hud-phase').className = 'hud-phase practice';
+      document.getElementById('hud-run').textContent = 'P';
+      renderQuotaBar();
+      rng = makeRNG(C.SEED);
+      initRun();
+      startPracticeTimer();
+    }
+
+    function startPracticeTimer() {
+      if (G.practiceTimerInterval) clearInterval(G.practiceTimerInterval);
+      G.practiceTimerInterval = setInterval(() => {
+        if (G.paused) return;
+        const elapsed = (performance.now() - G.practiceStart) - G.totalPausedMs;
+        const rem = Math.max(0, C.PRACTICE_MAX_MS - elapsed);
+        const m = Math.floor(rem / 60000);
+        const s = Math.floor((rem % 60000) / 1000);
+        document.getElementById('hud-time').textContent = m + ':' + String(s).padStart(2, '0');
+        if (rem <= 0) {
+          clearInterval(G.practiceTimerInterval);
+          G.running = false;
+          cancelAnimationFrame(G.animId);
+          show('screen-ready');
+        }
+      }, 500);
+    }
+
+    /*                                                                
+       EXPERIMENT
+                                                                       */
+    function beginExperiment() {
+      G.phase = 'experiment';
+      G.sessionStart = performance.now();
+      G.activeBlockIndex = 0;
+      G.trialIndex = 0;
+      G.sessionScore = 0;
+      G.totalPausedMs = 0;
+      trials = []; runs = []; currentRunTrials = []; speedLog = [];
+      Object.keys(EV).forEach(k => EV[k] = 0);
+      rng = makeRNG(C.SEED);
+      
+      renderQuotaBar();
+      startBlock();
+    }
+
+    function startBlock() {
+      if (G.collisionTimeout) { clearTimeout(G.collisionTimeout); G.collisionTimeout = null; }
+      G.phase = 'experiment';
+      G.runIndex = G.activeBlockIndex + 1;
+      G.trialIndex = 0;
+      G.blockTrialsLogged = 0;
+      G.score = 0;
+      G.distanceRan = 0;
+      G.frameCount = 0;
+      G.runStart = performance.now();
+      G.lastFrame = null;
+      G.lastFrameTime = null;
+      G.accumulator = 0;
+      G.collisionFlash = 0;
+      G.runPausedMs = 0;
+      G.wasThisRunPaused = false;
+      G.inCollisionPause = false;
+      G.collisionFlash = 0;
+      
+      G.isAdaptation = true;
+      G.adaptationStartT = performance.now();
+      G.speed = G.blockSpeeds[G.activeBlockIndex] - 1; // Start at speed level L-1
+      G.lastSpeedInt = Math.floor(G.speed);
+      
+      currentRunTrials = [];
+      obstacles = [];
+      obsIdCounter = 0;
+      nextObsIn = 90;
+      resetDino();
+      
+      show('screen-game');
+      document.getElementById('hud-phase').textContent = 'ADAPTATION';
+      document.getElementById('hud-phase').className = 'hud-phase practice';
+      document.getElementById('hud-run').textContent = G.runIndex;
+      document.getElementById('hud-speed').textContent = G.speed.toFixed(1);
+      
+      G.running = true;
+      if (G.animId) cancelAnimationFrame(G.animId);
+      G.animId = requestAnimationFrame(gameLoop);
+    }
+
+    function startRest() {
+      if (G.collisionTimeout) { clearTimeout(G.collisionTimeout); G.collisionTimeout = null; }
+      G.inRest = true;
+      const rests = G.interBlockRests || [G.restDurationMs];
+      G.restDurationMs = rests[Math.min(G.activeBlockIndex, rests.length - 1)];
+      G.restStartT = performance.now();
+      show('screen-rest');
+      updateRestTimer();
+      G.restInterval = setInterval(updateRestTimer, 200);
+    }
+
+    function updateRestTimer() {
+      const elapsed = performance.now() - G.restStartT;
+      const rem = Math.max(0, G.restDurationMs - elapsed);
+      const m = Math.floor(rem / 60000);
+      const s = Math.floor((rem % 60000) / 1000);
+      document.getElementById('rest-timer-display').textContent = m + ':' + String(s).padStart(2, '0');
+      if (rem <= 0) {
+        clearInterval(G.restInterval);
+        G.inRest = false;
+        G.activeBlockIndex++;
+        if (G.activeBlockIndex >= G.blockSpeeds.length) {
+          endSession();
+        } else {
+          startBlock();
+        }
+      }
+    }
+
+    /*                                                                
+       RUN MANAGEMENT
+                                                                       */
+    function initRun() {
+      if (G.collisionTimeout) { clearTimeout(G.collisionTimeout); G.collisionTimeout = null; }
+      G.running = true;
+      G.runIndex++;
+      G.trialIndex = 0;
+      G.score = 0;
+      G.speed = C.SPEED_INIT;
+      G.lastSpeedInt = 6;
+      G.frameCount = 0;
+      G.distanceRan = 0;
+      G.runStart = performance.now();
+      G.lastFrame = null;
+      G.lastFrameTime = null;
+      G.accumulator = 0;
+      G.collisionFlash = 0;
+      G.runPausedMs = 0;          // #30 reset per-run pause time
+      G.wasThisRunPaused = false;  // #30 reset pause flag
+      currentRunTrials = [];
+      obstacles = [];
+      obsIdCounter = 0;
+      nextObsIn = 80;
+      resetDino();
+      if (G.phase === 'experiment') {
+        document.getElementById('hud-run').textContent = G.runIndex;
+      }
+      if (G.animId) cancelAnimationFrame(G.animId);
+      G.animId = requestAnimationFrame(gameLoop);
+    }
+
+    function onCollision() {
+      G.running = false;
+      cancelAnimationFrame(G.animId);
+      G.collisionFlash = 40;
+      drawCollisionFrame();
+
+      if (G.collisionTimeout) clearTimeout(G.collisionTimeout);
+
+      if (G.phase === 'practice') {
+        G.collisionTimeout = setTimeout(() => {
+          G.collisionTimeout = null;
+          G.collisionFlash = 0;
+          obstacles = [];
+          resetDino();
+          nextObsIn = 90;
+          const elapsed = performance.now() - G.practiceStart;
+          if (elapsed < C.PRACTICE_MAX_MS) {
+            G.running = true;
+            G.lastFrameTime = performance.now();
+            G.animId = requestAnimationFrame(gameLoop);
+          }
+        }, 1500);
+      } else {
+        if (G.isAdaptation) {
+          G.adaptationStartT += 1500; // Shift adaptation timer to guarantee 60s active play
+        }
+        G.collisionTimeout = setTimeout(() => {
+          G.collisionTimeout = null;
+          G.collisionFlash = 0;
+          obstacles = [];
+          resetDino();
+          nextObsIn = 90;
+          G.running = true;
+          G.lastFrameTime = performance.now();
+          G.animId = requestAnimationFrame(gameLoop);
+        }, 1500);
+      }
+    }
+
+    function checkSessionEnd() {
+      if (performance.now() - G.sessionStart >= C.SESSION_MAX_MS) return true;
+      // S3B_nearmiss_airborne is observational, not a quota event
+      return Object.entries(EV).filter(([k]) => k !== 'S3B_nearmiss_airborne').every(([k, v]) => v >= (k === 'S2b_success_ptero' ? 15 : C.OBS_QUOTA));
+    }
+
+    /*                                                                
+       PAUSE / END  -  double-click logic (#14, #15)
+                                                                       */
+    function toggleSettings(e) {
+      e.stopPropagation();
+      const menu = document.getElementById('settings-menu');
+      menu.classList.toggle('open');
+    }
+    document.addEventListener('click', function () {
+      var m = document.getElementById('settings-menu');
+      if (m) m.classList.remove('open');
+    });
+    function settingsPause() {
+      document.getElementById('settings-menu').classList.remove('open');
+      if (G.paused) { resumeGame(); return; }
+      pauseGame();
+    }
+    function settingsEnd() {
+      document.getElementById('settings-menu').classList.remove('open');
+      if (G.paused) resumeGame();
+      G.running = false;
+      cancelAnimationFrame(G.animId);
+      if (G.collisionTimeout) { clearTimeout(G.collisionTimeout); G.collisionTimeout = null; }
+      if (G.restInterval) { clearInterval(G.restInterval); G.restInterval = null; }
+      if (G.phase === 'practice') {
+        if (G.practiceTimerInterval) { clearInterval(G.practiceTimerInterval); G.practiceTimerInterval = null; }
+        show('screen-ready');
+        return;
+      }
+      if (currentRunTrials.length) {
+        G.sessionScore += Math.round(G.score);
+        runs.push(computeRunSummary());
+        trials.push(...currentRunTrials);
+      }
+      endSession();
+    }
+    function handlePauseClick() { if (G.paused) resumeGame(); else pauseGame(); }
+
+    function pauseGame() {
+      if (!G.running || G.paused) return;
+      G.paused = true;
+      G.running = false;
+      cancelAnimationFrame(G.animId);
+      G.pauseStart = performance.now();
+      G.wasThisRunPaused = true;
+      document.getElementById('pause-overlay').classList.add('active');
+      // #38 pause/end now in settings menu
+    }
+
+    function resumeGame() {
+      if (!G.paused) return;
+      G.paused = false;
+      G.running = true;
+      if (G.pauseStart) {
+        const pausedDuration = performance.now() - G.pauseStart;
+        G.totalPausedMs += pausedDuration;
+        G.runPausedMs += pausedDuration;
+        G.pauseStart = null;
+      }
+      document.getElementById('pause-overlay').classList.remove('active');
+      // #38 pause/end now in settings menu
+      G.lastFrameTime = null;
+      G.animId = requestAnimationFrame(gameLoop);
+    }
+
+
+    function resetDino() {
+      D.y = C.GROUND_Y; D.vy = 0;
+      D.onGround = true; D.jumping = false; D.ducking = false;
+      D.canDoubleJump = false; D.hasDoubleJumped = false;
+      D.firstPressTime = null; D.firstPressObsId = null;
+      D.secondPressTime = null; D.secondPressAirborne = false;
+      D.groundSecondPressRecorded = false;
+      D.groundSecondPressTime = null;
+      D.landTime = null;
+      D.timingThresholds = null;
+      // #36 S3 second-press kinematics
+      D.secondPressVy = null;       // dino vy at second press
+      D.secondPressY = null;        // dino y at second press
+      D.secondPressObsX = null;     // obstacle x at second press
+      D.secondPressObsY = null;     // obstacle top y at second press (for projected clearance)
+      D.secondPressObsW = null;     // obstacle width
+      D.secondPressSpeed = null;    // game speed at second press
+      D.secondPressT1_2 = null;     // T1_threshold at second press
+    }
+
+    function doJump() {
+      const now = performance.now();
+      const obs = obstacles[0];
+
+      if (D.onGround) {
+        // Normal jump
+        D.vy = C.JUMP_VEL;
+        D.onGround = false;
+        D.jumping = true;
+        D.canDoubleJump = true;
+        D.hasDoubleJumped = false;
+        D.groundSecondPressRecorded = false;
+        D.groundSecondPressTime = null;
+        // Record first press
+        if (obs && D.firstPressObsId !== obs.id) {
+          D.firstPressTime = now;
+          D.firstPressObsId = obs.id;
+          D.secondPressTime = null;
+          D.secondPressAirborne = false;
+          // Compute timing thresholds at moment of keypress
+          D.timingThresholds = computeTimingThresholds(obs.x, obs.y, obs.w);
+        }
+      } else if (D.canDoubleJump && !D.hasDoubleJumped) {
+        // #11  -  Double jump: cap velocity
+        // #36  -  capture dino state BEFORE velocity change
+        D.secondPressVy = D.vy;           // positive=descending, negative=ascending
+        D.secondPressY = D.y;             // dino y position at correction
+        const obs2 = obstacles[0];
+        if (obs2) {
+          D.secondPressObsX = obs2.x;
+          D.secondPressObsY = obs2.y;  // obstacle top y — needed for projected clearance
+          D.secondPressObsW = obs2.w;
+          D.secondPressSpeed = G.speed;
+          D.secondPressT1_2 = ((obs2.x - (C.DINO_X + C.DINO_W)) / G.speed) * (1000 / C.FPS);
+        }
+        D.vy = Math.min(D.vy, C.DOUBLE_JUMP_VEL_CAP);
+        D.hasDoubleJumped = true;
+        D.canDoubleJump = false;
+        D.secondPressTime = now;
+        D.secondPressAirborne = true;
+      } else if (D.onGround) {
+        // Should not reach here but safety catch
+      }
+    }
+
+    function doGroundSecondPress() {
+      // #12  -  Called when player presses Space while on ground
+      // after having already jumped (premature landing scenario)
+      const now = performance.now();
+      const obs = obstacles[0];
+      if (!obs) return;
+      // Only record if this is a second press for the current obstacle
+      if (D.firstPressObsId === obs.id && !D.groundSecondPressRecorded) {
+        D.groundSecondPressRecorded = true;
+        D.groundSecondPressTime = now;
+        // Execute jump
+        D.vy = C.JUMP_VEL;
+        D.onGround = false;
+        D.jumping = true;
+        D.canDoubleJump = true;
+        D.hasDoubleJumped = false;
+      }
+    }
+
+    function doDuck(active) { D.ducking = active && D.onGround; }
+
+    function updateDino() {
+      if (!D.onGround) {
+        D.vy += C.GRAVITY;
+        D.y += D.vy;
+        if (D.y >= C.GROUND_Y) {
+          D.y = C.GROUND_Y; D.vy = 0;
+          D.onGround = true; D.jumping = false;
+          D.canDoubleJump = false;
+          D.landTime = performance.now();
+        }
+      }
+    }
+
+    /*                                                                
+       OBSTACLE GENERATION
+                                                                       */
+    function spawnObstacle() {
+      const r = rng();
+      let type, w, h, y, count = 1, pteroHeightType = null;
+      const pteroAvail = G.score >= C.PTERO_MIN_SCORE;
+
+      if (!pteroAvail) {
+        type = r < 0.40 ? 'cactus_small' : r < 0.72 ? 'cactus_large' : 'cactus_group';
+      } else {
+        type = r < 0.28 ? 'cactus_small' : r < 0.52 ? 'cactus_large' : r < 0.66 ? 'cactus_group' : 'pterodactyl';
+      }
+
+      if (type === 'cactus_small') { w = 20; h = 48; y = C.GROUND_Y - 48; }
+      else if (type === 'cactus_large') { w = 28; h = 62; y = C.GROUND_Y - 62; }
+      else if (type === 'cactus_group') {
+        count = 2 + Math.floor(rng() * 2); w = 22; h = 52; y = C.GROUND_Y - 52;
+      } else {
+        w = 48; h = 28;
+        const hr = rng();
+        if (hr < 0.33) {
+          y = C.GROUND_Y - 28;
+          pteroHeightType = 'low';
+        } else if (hr < 0.66) {
+          y = C.GROUND_Y - 72;
+          pteroHeightType = 'mid';
+        } else {
+          y = C.GROUND_Y - 116;
+          pteroHeightType = 'high';
+        }
+      }
+
+      const totalW = type === 'cactus_group' ? w * count + (count - 1) * 5 : w;
+      obstacles.push({
+        type, x: C.W, y, w: totalW, h, count,
+        id: ++obsIdCounter,
+        pteroHeightType,
+        onsetTime: null, onsetLogged: false, processed: false,
+      });
+      nextObsIn = 50 + Math.floor(rng() * 100);
+    }
+
+    function updateObstacles() {
+      nextObsIn--;
+      if (nextObsIn <= 0 &&
+        (obstacles.length === 0 || obstacles[obstacles.length - 1].x < C.W - 220)) {
+        spawnObstacle();
+      }
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const obs = obstacles[i];
+        obs.x -= G.speed;
+        if (obs.onsetTime === null && obs.x <= C.W) obs.onsetTime = performance.now();
+        if (obs.onsetTime !== null && !obs.onsetLogged) {
+          obs.onsetLogged = true;
+          if (G.phase === 'experiment') { logOnsetTrial(obs); }
+        }
+        if (obs.x + obs.w < 0) obstacles.splice(i, 1);
+      }
+    }
+
+
+    /* Log obstacle onset as a trial record (S1a/S1b) for trial CSV alignment */
+    function logOnsetTrial(obs) {
+      if (G.phase !== 'experiment' || G.isAdaptation) return;
+      const now = performance.now();
+      G.trialIndex++;
+      currentRunTrials.push({
+        session_id: sessionId, participant_id: participant.id,
+        run_index: G.runIndex, trial_index: G.trialIndex, frame_stutter: false,
+        obstacle_type: obs.type, ptero_height_type: obs.pteroHeightType || null, obstacle_width_px: obs.w,
+        event_code: obs.type === 'pterodactyl' ? 'S1b_ptero_onset' : 'S1a_cactus_onset',
+        event_label: obs.type === 'pterodactyl' ? 'Pterodactyl onset (oddball)' : 'Cactus onset',
+        obstacle_onset_t_ms: obs.onsetTime ? Math.round((obs.onsetTime - G.sessionStart) - G.totalPausedMs) : null,
+        keypress_t_ms: null, RTw_max_ms: Math.round(computeRTwMax()),
+        T1_threshold_ms: null, T1_collision_would_occur: null,
+        Topt_ms: null, Topt_timing_error_px: null, T3_threshold_ms: null,
+        safe_window_ms: null, timing_error_ms: null, window_position: null,
+        risk_aversion_index: null,
+        RTw_efficiency_opt: null,
+        collision_type_predicted: null,
+        RTw_efficiency_front: null, RTw_efficiency_rear: null,
+        correction_RT_ms: null, s3_subtype: null,
+        dino_vy_at_correction: null, dino_y_at_correction: null,
+        dino_height_above_obs_px: null, T1_threshold_2_ms: null,
+        cognitive_load_index: null, is_rear_clearance: false,
+        timing_error_min_safe_ms: null, timing_error_max_safe_ms: null,
+        timing_error_safe_range_ms: null, T0_is_Topt: null,
+        response_type: 'onset', recovery_attempted: false, recovery_success: false,
+        recovery_window_used_ms: null, recovery_window_available_ms: null,
+        is_premature: false, is_2click_in_air: false,
+        collision_subtype: null, is_collision: false, double_jump_used: false,
+        game_speed_px_frame: parseFloat(G.speed.toFixed(3)),
+        speed_level_integer: G.lastSpeedInt,
+        score_at_event: Math.round(G.score),
+        session_score_at_event: G.sessionScore + Math.round(G.score),
+        elapsed_run_ms: Math.round((now - G.runStart) - G.runPausedMs),
+        elapsed_session_ms: Math.round((now - G.sessionStart) - G.totalPausedMs),
+      });
+    }
+
+    function getDinoRect() {
+      if (D.ducking) return { x: C.DINO_X + 2, y: C.GROUND_Y - C.DUCK_H + 2, w: C.DUCK_W - 4, h: C.DUCK_H - 4 };
+      return { x: C.DINO_X + 4, y: D.y - C.DINO_H + 4, w: C.DINO_W - 8, h: C.DINO_H - 8 };
+    }
+    function overlap(a, b) {
+      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    /*                                                                
+       RTw
+                                                                       */
+    function computeRTwMax() {
+      // Total window from obstacle canvas entry to dino position
+      // Property of the game  -  shrinks as speed increases
+      return ((C.W - (C.DINO_X + C.DINO_W)) / G.speed) * (1000 / C.FPS);
+    }
+    function computeRecoveryWindowAvail(obs) {
+      if (!obs) return null;
+      return (Math.max(0, obs.x - (C.DINO_X + C.DINO_W)) / G.speed) * (1000 / C.FPS);
+    }
+
+
+
+    /* #37  -  S3 subtype classification (v2.7: vector-based projected clearance)
+       Classification uses the parabolic trajectory vector at the moment of the second press:
+       projected_clearance = how many hitbox pixels remain between dino bottom and obstacle top
+       when the obstacle front would reach the dino front, given current height + descent velocity.
+
+       projected_clearance = (6 - h_now) - (vy * frames + 0.5 * GRAVITY * frames^2)
+         where h_now = secondPressY - secondPressObsY  (negative = dino well above obs)
+               frames = T1_threshold_2_ms / frameMs    (time-to-contact in frames)
+         hitbox collision boundary = projected_clearance <= 0
+
+       Subtypes:
+         S3A_early:    vy < 0  (ascending) -- second click too early, before peak
+         S3B_nearmiss_airborne: TTC <= 120ms on collision trajectory
+         S3B_anticipatory_airborne: TTC > 120ms on collision trajectory
+         S3_redundant: Trajectory does not intersect obstacle */
+    function classifyS3() {
+      if (D.secondPressVy === null) return null;
+      if (D.secondPressVy < 0) return 'S3A_early';
+      
+      const obsX = D.secondPressObsX;
+      if (obsX === null) return 'S3_redundant';
+      const obsY = D.secondPressObsY;
+      const obsW = D.secondPressObsW;
+      const speed = D.secondPressSpeed;
+      const y_0 = D.secondPressY;
+      const v_0 = D.secondPressVy;
+      const fm = 1000 / C.FPS;
+      
+      const f_front = (obsX - (C.DINO_X + C.DINO_W)) / speed;
+      const f_rear = (obsX + obsW - C.DINO_X) / speed;
+      
+      const A = 0.5 * C.GRAVITY;
+      const B = v_0;
+      const C_coeff = y_0 - obsY;
+      let f_vert = 0;
+      
+      if (C_coeff >= 0) {
+        f_vert = 0;
+      } else {
+        const discriminant = B * B - 4 * A * C_coeff;
+        if (discriminant < 0) return 'S3_redundant';
+        f_vert = (-B + Math.sqrt(discriminant)) / (2 * A);
+      }
+      
+      if (f_vert > f_rear) return 'S3_redundant';
+      
+      const f_coll = Math.max(f_front, f_vert);
+      const ttc_ms = f_coll * fm;
+      
+      if (ttc_ms <= 120) return 'S3B_nearmiss_airborne';
+      return 'S3B_anticipatory_airborne';
+    }
+
+    /* computeS3ProjectedClearance  -  returns the projected hitbox clearance value for logging */
+    function computeS3ProjectedClearance() {
+      if (D.secondPressVy === null || D.secondPressVy < 0) return null;
+      const t1_2 = D.secondPressT1_2;
+      if (t1_2 === null || t1_2 <= 0) return null;
+      const h_now = D.secondPressY - (D.secondPressObsY !== null ? D.secondPressObsY : 999);
+      const frames = t1_2 / (1000 / C.FPS);
+      const delta_y = D.secondPressVy * frames + 0.5 * C.GRAVITY * frames * frames;
+      return parseFloat(((6 - h_now) - delta_y).toFixed(2));
+    }
+
+    /*                                                               
+       REACTION TIME THRESHOLD FRAMEWORK
+       All times anchored to T0 = moment of keypress
+       obs_x = obstacle leading edge x at keypress moment
+       obs_y = obstacle top y
+       obs_w = obstacle width
+       v     = current speed px/frame at keypress moment
+                                                                      */
+    function computeTimingThresholds(obs_x, obs_y, obs_w) {
+      const v = G.speed;
+      const fm = 1000 / C.FPS;
+      const JV = C.JUMP_VEL;       // negative (upward)
+      const GR = C.GRAVITY;        // positive (downward)
+      const dFront = C.DINO_X + C.DINO_W;  // dino front face x
+      const t_peak = -JV / GR;             // frames to peak height
+
+      //    T1_threshold: front-ascending collision                  
+      // Frame at which obstacle leading edge reaches dino front face
+      const f_front = (obs_x - dFront) / v;
+      // Dino bottom y at that frame
+      const dino_bottom_at_front = C.GROUND_Y + JV * f_front + 0.5 * GR * f_front * f_front;
+      const T1_threshold_ms = f_front * fm;
+      // Collision occurs if dino bottom is at or below obstacle top
+      const T1_collision_would_occur = dino_bottom_at_front >= obs_y;
+
+      //    Topt: maximum clearance                                   
+      // Obstacle centre x when dino is at peak height
+      const obs_centre_at_peak = obs_x - v * t_peak;
+      const dino_centre_x = C.DINO_X + C.DINO_W / 2;
+      // Signed error: +ve = obstacle hasn't reached dino centre yet (pressed early)
+      const Topt_timing_error_px = obs_centre_at_peak - dino_centre_x;
+      const Topt_ms = t_peak * fm;
+
+      //    T3_threshold: rear-upper descending collision             
+      // Solve quadratic: dino_bottom(f) = obs_y on descent (f > t_peak)
+      // 0.5*GR*f^2 + JV*f + (GROUND_Y - obs_y) = 0
+      const discriminant = JV * JV - 2 * GR * (C.GROUND_Y - obs_y);
+      let T3_threshold_ms = null;
+      let f_descent = null;
+      if (discriminant >= 0) {
+        // Two roots  -  take larger (descent solution)
+        f_descent = (-JV + Math.sqrt(discriminant)) / GR;
+        T3_threshold_ms = f_descent * fm;
+      }
+
+      //    Safe window                                               
+      const safe_window_ms = (T3_threshold_ms !== null && T1_threshold_ms > 0)
+        ? parseFloat((T3_threshold_ms - T1_threshold_ms).toFixed(2)) : null;
+
+      //    Collision type prediction                                 
+      // If obstacle arrives at dino front before peak -> front ascending
+      // If after peak -> descent scenario
+      const collision_type = f_front <= t_peak ? 'front_ascending' : 'descent';
+
+      return {
+        T1_threshold_ms: parseFloat(T1_threshold_ms.toFixed(2)),
+        T1_collision_would_occur,
+        Topt_ms: parseFloat(Topt_ms.toFixed(2)),
+        Topt_timing_error_px: parseFloat(Topt_timing_error_px.toFixed(1)),
+        T3_threshold_ms: T3_threshold_ms !== null ? parseFloat(T3_threshold_ms.toFixed(2)) : null,
+        safe_window_ms,
+        f_front: parseFloat(f_front.toFixed(2)),
+        f_descent: f_descent !== null ? parseFloat(f_descent.toFixed(2)) : null,
+        t_peak: parseFloat(t_peak.toFixed(2)),
+        collision_type,
+      };
+    }
+
+    /* timing_error_ms = T1_threshold_ms - Topt_ms
+       Reference frame: both anchored to keypress moment (T0)
+       T1_threshold_ms = time from keypress to front-ascending collision
+       Topt_ms         = time from keypress to maximum clearance (peak height)
+       Negative = obstacle arrives before peak = pressed too late
+       Positive = obstacle arrives after peak  = pressed too early
+       Zero     = perfect timing = maximum clearance */
+    function computeWindowPosition(thresholds) {
+      if (!thresholds || thresholds.T1_threshold_ms === null || thresholds.Topt_ms === null) return null;
+      return parseFloat((thresholds.T1_threshold_ms - thresholds.Topt_ms).toFixed(2));
+    }
+
+    /* window_position = timing_error / (safe_window / 2)
+       Centred scale:  0 = optimal, -1 = at RTmin boundary (too late), +1 = at RTmax boundary (too early)
+       Values outside +/-1 = collision territory */
+    function computeWindowPositionVal(thresholds) {
+      if (!thresholds || thresholds.safe_window_ms === null) return null;
+      if (thresholds.safe_window_ms <= 0) return 'out_of_window';
+      const te = thresholds.T1_threshold_ms - thresholds.Topt_ms;
+      return parseFloat((te / (thresholds.safe_window_ms / 2)).toFixed(4));
+    }
+
+    /*                                                                
+       EVENT DETECTION  -  per frame (#12 fix applied)
+                                                                       */
+    function checkEvents() {
+      if (!obstacles.length) return;
+      const dr = getDinoRect();
+      for (let i = 0; i < obstacles.length; i++) {
+        const obs = obstacles[i];
+        if (obs.processed) continue;
+
+        const or = { x: obs.x + 2, y: obs.y + 2, w: obs.w - 4, h: obs.h - 4 };
+
+        // COLLISION
+        if (overlap(dr, or)) {
+          obs.processed = true;
+          const recAttempted = D.secondPressAirborne || D.groundSecondPressRecorded;
+          let collType;
+          let isCognitiveConflict = false;
+          let conflictCode = null;
+          let conflictLabel = null;
+
+          if (obs.type === 'pterodactyl') {
+            if (obs.y === C.GROUND_Y - 28 && D.ducking) {
+              isCognitiveConflict = true;
+              conflictCode = 'S6d_conflict_move_duck';
+              conflictLabel = 'Conflict Error (Move: Duck)';
+              collType = 'duck_instead_of_jump';
+            } else if ((obs.y === C.GROUND_Y - 72 || obs.y === C.GROUND_Y - 116) && (D.vy < 0 || D.firstPressTime !== null)) {
+              isCognitiveConflict = true;
+              conflictCode = 'S6e_conflict_move_jump';
+              conflictLabel = 'Conflict Error (Move: Jump)';
+              collType = obs.y === C.GROUND_Y - 72 ? 'jump_instead_of_duck' : 'jump_instead_of_none';
+            }
+          }
+
+          if (!isCognitiveConflict) {
+            if (!D.firstPressTime) {
+              collType = 'no_jump';
+            } else if (D.onGround) {
+              collType = 'descent';
+            } else if (D.vy > 0) {
+              collType = 'descent';
+            } else {
+              collType = 'front_ascending';
+            }
+          }
+
+          if (isCognitiveConflict) {
+            logTrial(conflictCode, conflictLabel, obs, {
+              response_type: D.ducking ? 'duck' : 'jump', collision_subtype: collType,
+            });
+          } else if (recAttempted) {
+            logTrial(obs.type === 'pterodactyl' ? 'S6a_collision_ptero' : 'S6a_collision_cactus', 'Collision (failed recovery)', obs, {
+              response_type: D.secondPressAirborne ? 'double_jump' : 'ground_second',
+              recovery_attempted: true, recovery_success: false, recovery_window_used_ms: D.groundSecondPressTime && D.landTime
+                ? D.groundSecondPressTime - D.landTime : null,
+              recovery_window_available_ms: computeRecoveryWindowAvail(obs),
+              collision_subtype: collType,
+            });
+          } else if (collType === 'descent') {
+            logTrial(obs.type === 'pterodactyl' ? 'S6b_descent_ptero' : 'S6b_descent_cactus', 'Collision (descent  -  no recovery)', obs, {
+              response_type: 'jump', collision_subtype: 'descent',
+            });
+          } else if (collType === 'no_jump') {
+            logTrial(obs.type === 'pterodactyl' ? 'S6c_no_jump_ptero' : 'S6c_no_jump_cactus', 'Collision (no jump  -  attention lapse)', obs, {
+              response_type: D.ducking ? 'duck' : 'none', collision_subtype: 'no_jump',
+            });
+          } else {
+            logTrial(obs.type === 'pterodactyl' ? 'S6a_collision_ptero' : 'S6a_collision_cactus', 'Collision (front/ascent  -  late press)', obs, {
+              response_type: 'jump', collision_subtype: 'front_ascending',
+            });
+          }
+          onCollision();
+          return;
+        }
+
+        // CLEARED
+        if (obs.x + obs.w < C.DINO_X && obs.onsetTime) {
+          obs.processed = true;
+          const isPtero = obs.type === 'pterodactyl';
+
+          if (D.secondPressAirborne && D.secondPressTime) {
+            const corrRT = D.secondPressTime && D.firstPressTime ? D.secondPressTime - D.firstPressTime : null;
+            const s3sub = classifyS3();
+            const evtLabel = s3sub === 'S3B_nearmiss_airborne' ? 'Near-miss airborne' : '2click in air';
+            const heightAboveObs = (D.secondPressY !== null && obs) ?
+              parseFloat(((C.GROUND_Y - obs.y) - (C.GROUND_Y - D.secondPressY)).toFixed(1)) : null;
+            logTrial('S3_2click_in_air', evtLabel, obs, {
+              response_type: 'double_jump',
+              recovery_attempted: true, recovery_success: true,
+              correction_RT_ms: corrRT,
+              s3_subtype: s3sub,
+              dino_vy_at_correction: D.secondPressVy,
+              dino_y_at_correction: D.secondPressY,
+              dino_height_above_obs_px: heightAboveObs,
+              T1_threshold_2_ms: D.secondPressT1_2 !== null ? parseFloat(D.secondPressT1_2.toFixed(2)) : null,
+              projected_clearance_px: computeS3ProjectedClearance(),
+            });
+          } else if (D.groundSecondPressRecorded && D.groundSecondPressTime) {
+            const code = isPtero ? 'S2b_success_ptero' : 'S2a_success_cactus';
+            const label = isPtero ? 'Successful avoid (pterodactyl)' : 'Successful jump (cactus)';
+            logTrial(code, label, obs, {
+              response_type: 'ground_second',
+              recovery_attempted: true, recovery_success: true, is_premature: true,
+              recovery_window_used_ms: D.groundSecondPressTime - (D.landTime || D.groundSecondPressTime),
+              recovery_window_available_ms: computeRecoveryWindowAvail(obs),
+            });
+          } else {
+            const code = isPtero ? 'S2b_success_ptero' : 'S2a_success_cactus';
+            const label = isPtero ? 'Successful avoid (pterodactyl)' : 'Successful jump (cactus)';
+            const resp = !D.firstPressTime ? 'cleared_without_keypress' : (D.ducking ? 'duck' : 'jump');
+            logTrial(code, label, obs, { response_type: resp });
+          }
+
+          // Reset press state
+          D.firstPressTime = null; D.firstPressObsId = null;
+          D.secondPressTime = null; D.secondPressAirborne = false;
+          D.groundSecondPressRecorded = false; D.groundSecondPressTime = null;
+          D.timingThresholds = null;
+        }
+      }
+    }
+
+    /*                                                                
+       TRIAL LOGGING
+                                                                       */
+    function logTrial(eventCode, eventLabel, obs, extras) {
+      if (G.phase !== 'experiment' || G.isAdaptation) return;
+      G.blockTrialsLogged++;
+      const now = performance.now();
+      G.trialIndex++;
+      const RTw_max = computeRTwMax();
+      const winPosVal = D.timingThresholds ? computeWindowPositionVal(D.timingThresholds) : null;
+      const riskAvIndex = typeof winPosVal === 'number' ? winPosVal : null;
+      const optClearEff = typeof winPosVal === 'number' ? parseFloat((1.0 - Math.abs(winPosVal)).toFixed(4)) : null;
+      currentRunTrials.push({
+        session_id: sessionId, participant_id: participant.id,
+        run_index: G.runIndex, trial_index: G.trialIndex, frame_stutter: !!obs.stuttered,
+        obstacle_type: obs.type, ptero_height_type: obs.pteroHeightType || null, obstacle_width_px: obs.w,
+        event_code: eventCode, event_label: eventLabel,
+        obstacle_onset_t_ms: obs.onsetTime ? Math.round((obs.onsetTime - G.sessionStart) - G.totalPausedMs) : null,
+        keypress_t_ms: D.firstPressTime ? Math.round((D.firstPressTime - G.sessionStart) - G.totalPausedMs) : null,
+        RTw_max_ms: Math.round(RTw_max),   // total window  -  shrinks with speed (game property)
+        T1_threshold_ms: D.timingThresholds ? D.timingThresholds.T1_threshold_ms : null,
+        T1_collision_would_occur: D.timingThresholds ? D.timingThresholds.T1_collision_would_occur : null,
+        Topt_ms: D.timingThresholds ? D.timingThresholds.Topt_ms : null,
+        Topt_timing_error_px: D.timingThresholds ? D.timingThresholds.Topt_timing_error_px : null,
+        T3_threshold_ms: D.timingThresholds ? D.timingThresholds.T3_threshold_ms : null,
+        safe_window_ms: D.timingThresholds ? D.timingThresholds.safe_window_ms : null,
+        timing_error_ms: D.timingThresholds ? computeWindowPosition(D.timingThresholds) : null,
+        window_position: winPosVal,
+        risk_aversion_index: riskAvIndex,
+        RTw_efficiency_opt: optClearEff,
+        collision_type_predicted: D.timingThresholds ? D.timingThresholds.collision_type : null,
+        //    Efficiency metrics (#33, #34)                           
+        // Front-boundary efficiency: how close to RTmin boundary (reactive sensorimotor)
+        // RTw_efficiency_front = T1_threshold_ms / RTmin_boundary
+        // RTmin_boundary approximated per-trial as T1_threshold (varies with speed/obstacle)
+        // For session-level: use T1_threshold_ms / mean_T1_across_session
+        // Per-trial: T1_threshold_ms / T0 gives normalised front efficiency relative to physics anchor
+        // #33 front efficiency = T1/RTw_max: how much of total window remained at keypress
+        // Near 0 = pressed very late (tiny remaining window), 1 = pressed at obstacle appearance
+        // S6 collision: near 0 (<0.01); good jump: 0.10-0.35 depending on speed
+        RTw_efficiency_front: (D.timingThresholds && D.timingThresholds.T1_threshold_ms !== null)
+          ? parseFloat((D.timingThresholds.T1_threshold_ms / computeRTwMax()).toFixed(4)) : null,
+        // #35 rear efficiency = (T3-T1)/T3: margin before rear collision boundary
+        // Near 1 = large margin (T1<<T3, pressed well within window)
+        // Near 0 = T1 approached T3 (pressed so early almost caused descent collision)
+        // S6b: near 0; rear clearance: 0.25-0.45; S3 near-miss: 0.10-0.15
+        RTw_efficiency_rear: (D.timingThresholds && D.timingThresholds.T3_threshold_ms !== null && D.timingThresholds.T1_threshold_ms !== null)
+          ? parseFloat(((D.timingThresholds.T3_threshold_ms - D.timingThresholds.T1_threshold_ms) / D.timingThresholds.T3_threshold_ms).toFixed(4)) : null,
+        // S3 near-miss correction RT: time between first and second press (online correction speed)
+        correction_RT_ms: (extras && extras.correction_RT_ms != null) ? Math.round(extras.correction_RT_ms) : null,
+        // #36/#37 S3 kinematics and subtype
+        s3_subtype: extras ? (extras.s3_subtype || null) : null,
+        dino_vy_at_correction: extras && extras.dino_vy_at_correction != null ? extras.dino_vy_at_correction : null,
+        dino_y_at_correction: extras && extras.dino_y_at_correction != null ? extras.dino_y_at_correction : null,
+        dino_height_above_obs_px: extras && extras.dino_height_above_obs_px != null ? extras.dino_height_above_obs_px : null,
+        T1_threshold_2_ms: extras && extras.T1_threshold_2_ms != null ? extras.T1_threshold_2_ms : null,
+        // #39 cognitive load index = T0/RTw_max
+        // 0 = very easy (huge window), 1 = window = T0 (impossible to be strategic)
+        // >= 0.5 threshold: speed >= 22 -> physics force reactive mode regardless of strategy
+        cognitive_load_index: parseFloat((D.timingThresholds ? D.timingThresholds.Topt_ms : 409.09) / computeRTwMax()).toFixed(4),
+        // Is this a rear clearance? (successful jump, timing_error > 0)
+        is_rear_clearance: D.timingThresholds && D.timingThresholds.T1_threshold_ms !== null && D.timingThresholds.Topt_ms !== null
+          ? (D.timingThresholds.T1_threshold_ms - D.timingThresholds.Topt_ms) > 0 : false,
+        // Timing error min/max safe (#32)
+        timing_error_min_safe_ms: D.timingThresholds ? parseFloat((-D.timingThresholds.Topt_ms).toFixed(2)) : null,
+        timing_error_max_safe_ms: D.timingThresholds && D.timingThresholds.T3_threshold_ms !== null
+          ? parseFloat((D.timingThresholds.T3_threshold_ms - D.timingThresholds.Topt_ms).toFixed(2)) : null,
+        timing_error_safe_range_ms: D.timingThresholds ? D.timingThresholds.safe_window_ms : null,
+        // T0 = Topt physics anchor (#29, #32)
+        T0_is_Topt: D.timingThresholds ? D.timingThresholds.Topt_ms : null,
+        response_type: extras ? (extras.response_type || null) : null,
+        recovery_attempted: extras ? !!extras.recovery_attempted : false,
+        recovery_success: extras ? !!extras.recovery_success : false,
+        recovery_window_used_ms: extras && extras.recovery_window_used_ms != null ? Math.round(extras.recovery_window_used_ms) : null,
+        recovery_window_available_ms: extras && extras.recovery_window_available_ms != null ? Math.round(extras.recovery_window_available_ms) : null,
+        is_premature: extras ? !!extras.is_premature : false,
+        is_2click_in_air: eventCode === 'S3_2click_in_air',
+        collision_subtype: extras ? (extras.collision_subtype || null) : null,
+        is_collision: eventCode.startsWith('S6'),
+        double_jump_used: D.hasDoubleJumped,
+        game_speed_px_frame: parseFloat(G.speed.toFixed(3)),
+        speed_level_integer: G.lastSpeedInt,
+        score_at_event: Math.round(G.score),
+        session_score_at_event: G.sessionScore + Math.round(G.score),
+        elapsed_run_ms: Math.round((now - G.runStart) - G.runPausedMs),
+        elapsed_session_ms: Math.round((now - G.sessionStart) - G.totalPausedMs),
+      });
+
+      if (EV.hasOwnProperty(eventCode)) EV[eventCode]++;
+      // Increment s3 subtype counter (e.g. S3B_nearmiss_airborne)
+      if (extras && extras.s3_subtype && EV.hasOwnProperty(extras.s3_subtype)) EV[extras.s3_subtype]++;
+      flashTicker(eventLabel, eventCode);
+      renderQuotaBar();
+    }
+
+    function flashTicker(label, code) {
+      const COL = {
+        S2a_success_cactus: '#1D9E75', S2b_success_ptero: '#0F6E56',
+        S3_2click_in_air: '#185FA5',
+        S6a_collision_cactus: '#D85A30', S6a_collision_ptero: '#C0392B',
+        S6b_descent_cactus: '#A32D2D', S6b_descent_ptero: '#922B21',
+        S6c_no_jump_cactus: '#888888', S6c_no_jump_ptero: '#707B7C',
+        S6d_conflict_move_duck: '#8E44AD', S6e_conflict_move_jump: '#9B59B6'
+      };
+      const el = document.getElementById('event-ticker');
+      el.style.color = COL[code] || '#888';
+      el.textContent = label;
+      setTimeout(() => { el.style.color = '#aaa'; el.textContent = ' - '; }, 1800);
+    }
+
+    /*                                                                
+       SPEED
+                                                                       */
+    function updateSpeed() {
+      const intSpd = Math.floor(G.speed);
+      if (intSpd !== G.lastSpeedInt) {
+        G.lastSpeedInt = intSpd;
+        if (G.phase === 'experiment' && !G.isAdaptation) {
+          speedLog.push({
+            type: 'S7_speed_increment', event_code: 'S7',
+            speed_level: intSpd, t_session_ms: Math.round(performance.now() - G.sessionStart),
+            run: G.runIndex
+          });
+        }
+      }
+      document.getElementById('hud-speed').textContent = G.speed.toFixed(1);
+      const now = performance.now();
+      if (G.phase === 'experiment' && !G.isAdaptation && now - lastSpeedLogTime > 500) {
+        speedLog.push({
+          type: 'speed_sample',
+          t_session_ms: Math.round(now - G.sessionStart),
+          speed: parseFloat(G.speed.toFixed(3)), run: G.runIndex
+        });
+        lastSpeedLogTime = now;
+      }
+    }
+
+    function gameLoop(ts) {
+      if (!G.running) return;
+
+      if (!G.lastFrameTime) {
+        G.lastFrameTime = ts;
+      }
+      let elapsed = ts - G.lastFrameTime;
+      
+      // Clamp elapsed to prevent "spiral of death" during long pauses/tab changes
+      if (elapsed > 100) elapsed = 16.67;
+      
+      G.lastFrameTime = ts;
+
+      // Track rendering FPS
+      if (!G.fpsLastTime) {
+        G.fpsLastTime = ts;
+        G.fpsFrameCount = 0;
+      } else {
+        G.fpsFrameCount++;
+        const elapsedFps = ts - G.fpsLastTime;
+        if (elapsedFps >= 1000) {
+          const fpsVal = Math.round((G.fpsFrameCount * 1000) / elapsedFps);
+          document.getElementById('hud-fps').textContent = fpsVal;
+          G.fpsLastTime = ts;
+          G.fpsFrameCount = 0;
+        }
+      }
+
+      // Frame stutter detection (based on render frame interval)
+      if (elapsed > 25) {
+        if (obstacles.length > 0) obstacles[0].stuttered = true;
+      }
+
+      const physicsDt = 1000 / 60; // 16.67 ms fixed step
+      G.accumulator = (G.accumulator || 0) + elapsed;
+
+      while (G.accumulator >= physicsDt) {
+        if (!G.running) break;
+
+        // Block adaptation timer transitions inside fixed step
+        if (G.phase === 'experiment' && G.isAdaptation) {
+          const elapsedAdapt = (performance.now() - G.adaptationStartT) - G.runPausedMs;
+          if (elapsedAdapt >= G.adaptationDurationMs) {
+            G.isAdaptation = false;
+            G.speed = G.blockSpeeds[G.activeBlockIndex];
+            G.lastSpeedInt = Math.floor(G.speed);
+            
+            document.getElementById('hud-phase').textContent = 'BLOCK ' + G.runIndex;
+            document.getElementById('hud-phase').className = 'hud-phase';
+            
+            obstacles = [];
+            nextObsIn = 90;
+            resetDino();
+            G.blockTrialsLogged = 0;
+          }
+        }
+
+        // Run one tick of game physics
+        G.frameCount++;
+        G.distanceRan += G.speed;
+        G.score = G.distanceRan * C.SCORE_SCALE;
+        updateSpeed();
+        updateDino();
+        updateObstacles();
+        if (G.running) checkEvents();
+
+        // Check for block or session completion
+        if (G.phase === 'experiment') {
+          if (performance.now() - G.sessionStart >= C.SESSION_MAX_MS) {
+            G.running = false;
+            G.sessionScore += Math.round(G.score);
+            runs.push(computeRunSummary());
+            trials.push(...currentRunTrials);
+            endSession();
+            return;
+          }
+          if (!G.isAdaptation && G.blockTrialsLogged >= G.trialsTarget) {
+            G.running = false;
+            cancelAnimationFrame(G.animId);
+            G.sessionScore += Math.round(G.score);
+            runs.push(computeRunSummary());
+            trials.push(...currentRunTrials);
+            currentRunTrials = [];
+            startRest();
+            return;
+          }
+        }
+
+        G.accumulator -= physicsDt;
+      }
+
+      // Draw and update HUD once per render frame
+      updateHUD();
+      draw();
+
+      if (G.running) {
+        G.animId = requestAnimationFrame(gameLoop);
+      }
+    }
+
+    /*                                                                
+       INPUT
+                                                                       */
+    let _pauseSpaceTimer = null;
+    document.addEventListener('keydown', e => {
+      if (e.code === 'Space' || e.code === 'ArrowUp') {
+        e.preventDefault();
+        if (G.paused) {
+          if (_pauseSpaceTimer) { clearTimeout(_pauseSpaceTimer); _pauseSpaceTimer = null; resumeGame(); }
+          else { _pauseSpaceTimer = setTimeout(() => { _pauseSpaceTimer = null; }, 500); }
+          return;
+        }
+        if (G.running) {
+          if (D.onGround && D.firstPressObsId === (obstacles[0] && obstacles[0].id) && D.firstPressTime) {
+            // Already jumped for this obstacle and landed  -  ground second press
+            doGroundSecondPress();
+          } else {
+            doJump();
+          }
+        } else if (!document.getElementById('screen-ready').classList.contains('hidden')) {
+          beginExperiment();
+        }
+      }
+      if (e.code === 'ArrowDown') { e.preventDefault(); if (G.running) doDuck(true); }
+    });
+    document.addEventListener('keyup', e => { if (e.code === 'ArrowDown') doDuck(false); });
+    canvas.addEventListener('touchstart', e => { e.preventDefault(); if (G.running) doJump(); });
+
+    /*                                                                
+       HUD  -  #13 dual score display
+                                                                       */
+    function updateHUD() {
+      // #13  -  run score / session score
+      const runScore = Math.round(G.score);
+      const sesScore = G.sessionScore + runScore;
+      document.getElementById('hud-score').textContent = runScore + ' / ' + sesScore;
+      document.getElementById('hud-trials').textContent = G.phase === 'experiment' ? G.blockTrialsLogged + ' / ' + G.trialsTarget : G.trialIndex;
+      if (G.phase === 'experiment' && G.sessionStart) {
+        const e = Math.floor(((performance.now() - G.sessionStart) - G.totalPausedMs) / 1000);
+        document.getElementById('hud-time').textContent =
+          Math.floor(e / 60) + ':' + String(e % 60).padStart(2, '0');
+      }
+    }
+
+    function renderQuotaBar() {
+      const bar = document.getElementById('quota-bar');
+      if (G.phase === 'practice') {
+        bar.innerHTML = '<div class="quota-item" style="color:#BA7517;font-weight:600">Practice mode  -  data not recorded</div>';
+        return;
+      }
+      bar.innerHTML = Object.entries(EV_LABELS).map(([k, l]) => {
+        const n = EV[k] || 0;
+        const q = k === 'S2b_success_ptero' ? 15 : C.OBS_QUOTA;
+        const isNearmiss = k === 'S3B_nearmiss_airborne';
+        const cls = isNearmiss ? 'nearmiss' : (n >= q ? 'done' : n > 0 ? 'partial' : '');
+        const countStr = isNearmiss ? String(n) : n + '/' + q;
+        return '<div class="quota-item"><div class="quota-pip ' + cls + '"></div>' +
+          l + ': <span class="quota-count">' + countStr + '</span></div>';
+      }).join('');
+    }
+
+    /*                                                                
+       DRAWING  -  #10 Style B proportions + Style A leg weight, short tail
+                                                                       */
+    function draw() {
+      ctx.clearRect(0, 0, C.W, C.H);
+      ctx.fillStyle = '#fafaf8';
+      ctx.fillRect(0, 0, C.W, C.H);
+      // Ground
+      ctx.fillStyle = '#c0bfbb';
+      ctx.fillRect(0, C.GROUND_Y + 2, C.W, 2);
+      ctx.fillStyle = '#ddd';
+      const gOff = (G.frameCount * G.speed * 0.4) % 44;
+      for (let x = -gOff; x < C.W; x += 44) {
+        ctx.fillRect(x, C.GROUND_Y + 5, 22, 2);
+        ctx.fillRect(x + 28, C.GROUND_Y + 8, 10, 1);
+      }
+      if (G.collisionFlash > 0) {
+        ctx.fillStyle = 'rgba(216,90,48,' + (G.collisionFlash / 40 * 0.18) + ')';
+        ctx.fillRect(0, 0, C.W, C.H);
+        G.collisionFlash--;
+      }
+      drawDino();
+      obstacles.forEach(o => o.type === 'pterodactyl' ? drawPtero(o) : drawCactus(o));
+    }
+
+    /*    T-Rex: Style B proportions + Style A leg thickness (#10)    */
+    function drawDino() {
+      const x = C.DINO_X;
+      const col = '#2C2C2A';
+      const f = G.frameCount;
+
+      if (D.ducking) {
+        const y = C.GROUND_Y - C.DUCK_H;
+        ctx.fillStyle = col;
+        ctx.fillRect(x, y + 4, C.DUCK_W - 8, C.DUCK_H - 8);     // body
+        ctx.fillRect(x - 10, y + 8, 12, 7);                       // short tail
+        ctx.fillRect(x - 4, y + 13, 6, 5);
+        ctx.fillRect(x + C.DUCK_W - 18, y, 22, 17);               // head
+        ctx.fillRect(x + C.DUCK_W - 4, y + 13, 12, 6);            // jaw
+        ctx.fillRect(x + C.DUCK_W - 4, y + 11, 12, 3);            // jaw gap
+        ctx.fillStyle = '#fafaf8'; ctx.fillRect(x + C.DUCK_W - 4, y + 11, 11, 3);
+        ctx.fillStyle = col;
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(x + C.DUCK_W - 12, y + 2, 9, 9);             // eye white
+        ctx.fillStyle = col;
+        ctx.fillRect(x + C.DUCK_W - 10, y + 4, 5, 5);             // pupil
+        ctx.fillStyle = '#fff'; ctx.fillRect(x + C.DUCK_W - 9, y + 5, 2, 2); // shine
+        ctx.fillStyle = col;
+        // Legs (Style A weight)
+        const lp = Math.floor(f / 5) % 2;
+        ctx.fillRect(x + 8, C.GROUND_Y - 12, 13, 12);
+        ctx.fillRect(x + 6, C.GROUND_Y - 2, 16, 4);
+        ctx.fillRect(x + 28, C.GROUND_Y - (lp ? 16 : 10), 13, lp ? 16 : 10);
+        ctx.fillRect(x + 26, C.GROUND_Y - 2, 14, 4);
+        return;
+      }
+
+      const baseY = D.y;
+      ctx.fillStyle = col;
+
+      // Short tail (#10 shorter than v2.1)
+      ctx.fillRect(x - 12, baseY - 24, 14, 9);
+      ctx.fillRect(x - 6, baseY - 17, 8, 6);
+
+      // Body  -  Style B: taller, slightly narrower
+      ctx.fillRect(x, baseY - C.DINO_H + 10, 40, C.DINO_H - 10);
+
+      // Neck  -  angled
+      ctx.fillRect(x + 28, baseY - C.DINO_H + 2, 14, 22);
+
+      // Head  -  Style B: longer snout
+      ctx.fillRect(x + 26, baseY - C.DINO_H - 8, 38, 24);
+
+      // Upper jaw extension
+      ctx.fillRect(x + 54, baseY - C.DINO_H + 4, 14, 10);
+
+      // Jaw gap (open mouth hint)
+      ctx.fillStyle = '#fafaf8';
+      ctx.fillRect(x + 54, baseY - C.DINO_H + 13, 12, 3);
+      ctx.fillStyle = col;
+
+      // Lower jaw
+      ctx.fillRect(x + 52, baseY - C.DINO_H + 14, 12, 7);
+
+      // Eye  -  large, Style B
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(x + 38, baseY - C.DINO_H - 4, 12, 12);
+      ctx.fillStyle = col;
+      ctx.fillRect(x + 41, baseY - C.DINO_H - 1, 7, 7);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(x + 42, baseY - C.DINO_H, 3, 3);  // shine
+      ctx.fillStyle = col;
+
+      // Arms  -  tiny, T-Rex characteristic
+      ctx.fillRect(x + 28, baseY - C.DINO_H + 26, 12, 5);
+      ctx.fillRect(x + 38, baseY - C.DINO_H + 29, 8, 4);
+      ctx.fillRect(x + 44, baseY - C.DINO_H + 31, 6, 3);
+
+      // Legs  -  Style A thickness (chunky, readable at game scale)
+      if (D.onGround) {
+        const lp = Math.floor(f / 5) % 2;
+        if (lp === 0) {
+          // Left forward
+          ctx.fillRect(x + 4, baseY - 22, 14, 22);
+          ctx.fillRect(x + 2, baseY - 2, 18, 5);    // left foot
+          ctx.fillRect(x + 22, baseY - 14, 14, 14);
+          ctx.fillRect(x + 20, baseY - 2, 14, 5);   // right foot
+        } else {
+          ctx.fillRect(x + 4, baseY - 14, 14, 14);
+          ctx.fillRect(x + 2, baseY - 2, 14, 5);
+          ctx.fillRect(x + 22, baseY - 22, 14, 22);
+          ctx.fillRect(x + 22, baseY - 2, 18, 5);
+        }
+      } else {
+        // Airborne  -  legs tucked
+        ctx.fillRect(x + 4, baseY - 16, 14, 16);
+        ctx.fillRect(x + 2, baseY - 2, 12, 4);
+        ctx.fillRect(x + 22, baseY - 11, 14, 11);
+        ctx.fillRect(x + 20, baseY - 2, 10, 4);
+      }
+    }
+
+    /*    Cactus                                                     */
+    function drawCactus(obs) {
+      ctx.fillStyle = '#2a5c1a';
+      const count = obs.count || 1;
+      const segW = obs.type === 'cactus_large' ? 28 : 20;
+      for (let i = 0; i < count; i++) {
+        const sx = obs.x + i * (segW + 5);
+        ctx.fillRect(sx + segW / 2 - 5, obs.y, 10, obs.h);
+        ctx.fillRect(sx, obs.y + obs.h * 0.25, segW / 2 - 4, 8);
+        ctx.fillRect(sx, obs.y + obs.h * 0.05, 8, obs.h * 0.22);
+        ctx.fillRect(sx + segW / 2 + 4, obs.y + obs.h * 0.38, segW / 2 - 4, 8);
+        ctx.fillRect(sx + segW - 8, obs.y + obs.h * 0.18, 8, obs.h * 0.22);
+        ctx.fillStyle = '#1e4212';
+        ctx.fillRect(sx + segW / 2 - 5, obs.y, 3, obs.h);
+        ctx.fillStyle = '#2a5c1a';
+      }
+    }
+
+    /*    Pterodactyl                                                */
+    function drawPtero(obs) {
+      const x = obs.x, y = obs.y;
+      const wingUp = Math.floor(G.frameCount / 7) % 2 === 0;
+      ctx.fillStyle = '#534AB7';
+      ctx.fillRect(x + 16, y + 6, 20, 16);          // body
+      ctx.fillRect(x + 6, y + 10, 12, 6);            // tail stub
+      ctx.fillRect(x + 34, y, 16, 14);               // head
+      ctx.fillRect(x + 38, y - 8, 6, 10);            // crest
+      ctx.fillRect(x + 42, y - 12, 4, 6);
+      ctx.fillRect(x + 48, y + 6, 14, 5);            // beak
+      ctx.fillStyle = '#3C3489';
+      ctx.fillRect(x + 60, y + 7, 4, 3);             // beak tip
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(x + 40, y + 2, 6, 6);             // eye white
+      ctx.fillStyle = '#534AB7';
+      ctx.fillRect(x + 42, y + 3, 3, 3);
+      ctx.fillStyle = '#1a1a18';
+      ctx.fillRect(x + 43, y + 4, 2, 2);             // pupil
+      ctx.fillStyle = '#7F77DD';
+      if (wingUp) {
+        ctx.fillRect(x + 10, y - 12, 26, 10);
+        ctx.fillRect(x + 2, y - 8, 10, 6);
+      } else {
+        ctx.fillRect(x + 10, y + 18, 26, 10);
+        ctx.fillRect(x + 2, y + 20, 10, 6);
+      }
+      ctx.fillStyle = '#AFA9EC';
+      ctx.fillRect(wingUp ? x + 12 : x + 12, wingUp ? y - 10 : y + 20, 22, 4);
+    }
+
+    function drawCollisionFrame() {
+      draw();
+      ctx.fillStyle = 'rgba(216,90,48,0.22)';
+      ctx.fillRect(0, 0, C.W, C.H);
+      ctx.fillStyle = '#D85A30';
+      ctx.font = '600 18px -apple-system,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Collision   -   Run ' + G.runIndex + '   -   Score: ' + Math.round(G.score), C.W / 2, C.H / 2);
+      ctx.textAlign = 'left';
+    }
+
+    /*                                                                
+       RUN SUMMARY
+                                                                       */
+    function computeRunSummary() {
+      const tl = currentRunTrials;
+      const validTl = tl.filter(t => !t.frame_stutter);
+      const n_stutter = tl.filter(t => t.response_type === 'onset' && t.frame_stutter).length;
+      // RTw_ms_elapsed removed  -  rts no longer used in run summary
+      const effs_front = validTl.filter(t => t.RTw_efficiency_front !== null).map(t => t.RTw_efficiency_front);
+      const effs_rear = validTl.filter(t => t.RTw_efficiency_rear !== null).map(t => t.RTw_efficiency_rear);
+      const avg = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
+      const sdv = a => { if (a.length < 2) return null; const m = avg(a); return Math.sqrt(a.reduce((s, v) => s + Math.pow(v - m, 2), 0) / (a.length - 1)); };
+      const med = a => { if (!a.length) return null; const s = a.slice().sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
+      const pct5 = a => { if (!a.length) return null; const s = a.slice().sort((a, b) => a - b); return s[Math.floor(s.length * 0.05)] || s[0]; };
+      const n = tl.filter(t => t.response_type === 'onset').length, valid_n = validTl.length, q = Math.floor(valid_n / 4);
+      const errRate = arr => arr.filter(t => t.is_collision || t.is_premature).length / Math.max(arr.length, 1);
+      const succT = validTl.filter(t => t.event_code === 'S2a_success_cactus' || t.event_code === 'S2b_success_ptero' || t.event_code === 'S3_2click_in_air');
+      const n_s6 = validTl.filter(t => t.event_code.startsWith('S6a')).length;
+      const n_s6b = validTl.filter(t => t.event_code.startsWith('S6b')).length;
+      const n_s6c = validTl.filter(t => t.event_code.startsWith('S6c')).length;
+      const n_s6d = validTl.filter(t => t.event_code === 'S6d_conflict_move_duck').length;
+      const n_s6e = validTl.filter(t => t.event_code === 'S6e_conflict_move_jump').length;
+      const t1s = succT.map(t => t.T1_threshold_ms).filter(v => v != null);
+      const tOs = succT.map(t => t.Topt_ms).filter(v => v != null);
+      const t3s = succT.map(t => t.T3_threshold_ms).filter(v => v != null);
+      const sws = succT.map(t => t.safe_window_ms).filter(v => v != null);
+      const tes = succT.map(t => t.timing_error_ms).filter(v => v != null);
+      const wps = succT.map(t => t.window_position).filter(v => v != null && typeof v === 'number');
+      const opts = succT.map(t => t.RTw_efficiency_opt).filter(v => v != null);
+      return {
+        session_id: sessionId, participant_id: participant.id,
+        run_index: G.runIndex,
+        peak_score: Math.round(G.score),
+        survival_ms: Math.round(performance.now() - G.runStart),
+        n_trials: n,
+        n_stutter_trials: n_stutter,
+        stutter_rate: n > 0 ? parseFloat((n_stutter / n).toFixed(4)) : null,
+        n_success_cactus: validTl.filter(t => t.event_code === 'S2a_success_cactus').length,
+        n_success_ptero: validTl.filter(t => t.event_code === 'S2b_success_ptero').length,
+        n_total_success: succT.length,
+        n_2click_in_air: validTl.filter(t => t.event_code === 'S3_2click_in_air').length,
+        n_S3A_early: validTl.filter(t => t.s3_subtype === 'S3A_early').length,
+        n_S3B_nearmiss_airborne: validTl.filter(t => t.s3_subtype === 'S3B_nearmiss_airborne').length,
+        n_S3B_anticipatory_airborne: validTl.filter(t => t.s3_subtype === 'S3B_anticipatory_airborne').length,
+        n_S3_redundant: validTl.filter(t => t.s3_subtype === 'S3_redundant').length,
+        S3_early_ratio: validTl.filter(t => t.event_code === 'S3_2click_in_air').length > 0
+          ? parseFloat((validTl.filter(t => t.s3_subtype === 'S3A_early').length / validTl.filter(t => t.event_code === 'S3_2click_in_air').length).toFixed(3)) : null,
+        collision_trajectory_anticipation_index: (() => { const _tl = validTl.filter(t => parseInt(t.speed_level_integer) <= 16); const _nm = _tl.filter(t => t.s3_subtype === 'S3B_nearmiss_airborne').length; const _an = _tl.filter(t => t.s3_subtype === 'S3B_anticipatory_airborne').length; const _rd = _tl.filter(t => t.s3_subtype === 'S3_redundant').length; const _d = _nm + _an + _rd; return _d > 0 ? parseFloat(((_nm + _an) / _d).toFixed(3)) : null; })(),
+        n_collision_front_ascent: n_s6,
+        n_collision_descent: n_s6b,
+        n_collision_no_jump: n_s6c,
+        n_collision_conflict_duck: n_s6d,
+        n_collision_conflict_jump: n_s6e,
+        n_total_collision: n_s6 + n_s6b + n_s6c + n_s6d + n_s6e,
+        collision_rate: (succT.length + n_s6 + n_s6b + n_s6c + n_s6d + n_s6e) > 0
+          ? parseFloat(((n_s6 + n_s6b + n_s6c + n_s6d + n_s6e) / (succT.length + n_s6 + n_s6b + n_s6c + n_s6d + n_s6e)).toFixed(4))
+          : null,
+        n_total_cognitive_conflict: n_s6d + n_s6e,
+        cognitive_conflict_rate: (succT.length + n_s6 + n_s6b + n_s6c + n_s6d + n_s6e) > 0
+          ? parseFloat(((n_s6d + n_s6e) / (succT.length + n_s6 + n_s6b + n_s6c + n_s6d + n_s6e)).toFixed(4))
+          : null,
+        RTw_max_ms_mean: avg(validTl.filter(t => t.RTw_max_ms != null).map(t => t.RTw_max_ms)) !== null ? parseFloat(avg(validTl.filter(t => t.RTw_max_ms != null).map(t => t.RTw_max_ms)).toFixed(2)) : null,
+        RTw_efficiency_front_mean: avg(effs_front) !== null ? parseFloat(avg(effs_front).toFixed(4)) : null,
+        RTw_efficiency_rear_mean: avg(effs_rear) !== null ? parseFloat(avg(effs_rear).toFixed(4)) : null,
+        n_rear_clearance: validTl.filter(t => t.is_rear_clearance).length,
+        correction_RT_mean_ms: avg(validTl.filter(t => t.event_code === 'S3_2click_in_air' && t.correction_RT_ms != null).map(t => t.correction_RT_ms)) !== null ? parseFloat(avg(validTl.filter(t => t.event_code === 'S3_2click_in_air' && t.correction_RT_ms != null).map(t => t.correction_RT_ms)).toFixed(2)) : null,
+        RTmin_mean_ms: t1s.length ? parseFloat((t1s.reduce((a, b) => a + b, 0) / t1s.length).toFixed(2)) : null,
+        RTopt_mean_ms: tOs.length ? parseFloat((tOs.reduce((a, b) => a + b, 0) / tOs.length).toFixed(2)) : null,
+        RTmax_mean_ms: t3s.length ? parseFloat((t3s.reduce((a, b) => a + b, 0) / t3s.length).toFixed(2)) : null,
+        safe_window_mean_ms: sws.length ? parseFloat((sws.reduce((a, b) => a + b, 0) / sws.length).toFixed(2)) : null,
+        timing_error_mean_ms: tes.length ? parseFloat((tes.reduce((a, b) => a + b, 0) / tes.length).toFixed(2)) : null,
+        window_position_mean: wps.length ? parseFloat((wps.reduce((a, b) => a + b, 0) / wps.length).toFixed(4)) : null,
+        window_position_sd: wps.length > 1 ? parseFloat(sdv(wps).toFixed(4)) : null,
+        risk_aversion_index_mean: wps.length ? parseFloat((wps.reduce((a, b) => a + b, 0) / wps.length).toFixed(4)) : null,
+        risk_aversion_index_sd: wps.length > 1 ? parseFloat(sdv(wps).toFixed(4)) : null,
+        RTw_efficiency_opt_mean: opts.length ? parseFloat((opts.reduce((a, b) => a + b, 0) / opts.length).toFixed(4)) : null,
+        RTw_efficiency_opt_sd: opts.length > 1 ? parseFloat(sdv(opts).toFixed(4)) : null,
+        was_paused_this_run: G.wasThisRunPaused,
+        run_paused_ms: Math.round(G.runPausedMs),
+        fatigue_index: q >= 2 ? parseFloat((errRate(validTl.slice(-q)) - errRate(validTl.slice(0, q))).toFixed(4)) : null,  // null when n_trials < 4
+      };
+    }
+
+    /*                                                                
+       SESSION END
+                                                                       */
+    function endSession() {
+      cancelAnimationFrame(G.animId);
+      G.running = false;
+      if (G.collisionTimeout) { clearTimeout(G.collisionTimeout); G.collisionTimeout = null; }
+      if (G.practiceTimerInterval) { clearInterval(G.practiceTimerInterval); G.practiceTimerInterval = null; }
+      if (G.restInterval) { clearInterval(G.restInterval); G.restInterval = null; }
+      document.getElementById('pause-overlay').classList.remove('active');
+      buildEndScreen();
+      show('screen-end');
+    }
+
+    function buildEndScreen() {
+      const dur = G.sessionStart ? performance.now() - G.sessionStart : 0;
+      const m = Math.floor(dur / 60000), s = Math.floor((dur % 60000) / 1000);
+      const avg = a => { const v = a.filter(x => x != null); return v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length) : null; };
+      const avgF = a => { const v = a.filter(x => x != null); return v.length ? parseFloat((v.reduce((s, x) => s + x, 0) / v.length).toFixed(4)) : null; };
+      const sdvF = a => { if (a.length < 2) return null; const m = a.reduce((s, v) => s + v, 0) / a.length; return parseFloat(Math.sqrt(a.reduce((s, v) => s + Math.pow(v - m, 2), 0) / (a.length - 1)).toFixed(4)); };
+      const fmt = (v, d) => v !== null ? v.toFixed(d) : 'n/a';
+      const pct = v => v !== null ? Math.max(0, Math.min(100, Math.round(v * 100))) : 0;
+
+      // #23 - threshold metrics from successful jumps only, filtering out frame stutters
+      const sT = trials.filter(t => (t.event_code === 'S2a_success_cactus' || t.event_code === 'S2b_success_ptero') && !t.frame_stutter);
+      const raVals = sT.map(t => t.risk_aversion_index).filter(v => v != null);
+      const oceVals = sT.map(t => t.RTw_efficiency_opt).filter(v => v != null);
+      const feVals = sT.map(t => t.RTw_efficiency_front).filter(v => v != null);
+      const reVals = sT.filter(t => t.is_rear_clearance).map(t => t.RTw_efficiency_rear).filter(v => v != null);
+      const teVals = sT.map(t => t.timing_error_ms).filter(v => v != null);
+      const RA_mean = avgF(raVals), RA_sd = sdvF(raVals);
+      const OCE_mean = avgF(oceVals), OCE_sd = sdvF(oceVals);
+      const FE_mean = avgF(feVals), FE_sd = sdvF(feVals);
+      const RE_mean = avgF(reVals), RE_sd = sdvF(reVals);
+      const TE_mean = avg(teVals);
+      const RTmin_ms = avg(sT.map(t => t.T1_threshold_ms));
+      const RTopt_ms = avg(sT.map(t => t.Topt_ms));
+      const RTmax_ms = avg(sT.map(t => t.T3_threshold_ms));
+
+      // Draw decorations (cacti, ptero, and dino centered in header)
+      drawDecorations();
+
+      // Badge
+      document.getElementById('end-badge').textContent = sessionId;
+
+      // Participant strip
+      document.getElementById('end-participant').innerHTML =
+        '<span><span class="pi">Participant</span><span class="pv">' + participant.id + ' · ' + participant.name + '</span></span>' +
+        '<span><span class="pi">Age</span><span class="pv">' + participant.age + ' · ' + participant.sex + '</span></span>' +
+        '<span><span class="pi">Condition</span><span class="pv">' + participant.condition + '</span></span>';
+
+      // Summary tiles
+      const bestScore = runs.length ? Math.max(...runs.map(r => r.peak_score)) : 0;
+      document.getElementById('end-tiles').innerHTML =
+        '<div class="tile"><div class="tv">' + runs.length + '</div><div class="tl">Runs</div></div>' +
+        '<div class="tile"><div class="tv">' + trials.length + '</div><div class="tl">Trials</div></div>' +
+        '<div class="tile"><div class="tv">' + m + 'm ' + s + 's</div><div class="tl">Duration</div></div>' +
+        '<div class="tile"><div class="tv">' + Math.round(bestScore).toLocaleString() + '</div><div class="tl">Best Score</div></div>';
+
+      // Psychometric indices with graphs
+      const raNeedle = RA_mean !== null ? ((RA_mean + 1) / 2 * 100) : 50;
+      const raFillLeft = RA_mean !== null ? (RA_mean < 0 ? raNeedle : 50) : 50;
+      const raFillWidth = RA_mean !== null ? Math.abs(raNeedle - 50) : 0;
+      const raColor = RA_mean !== null ? (RA_mean < 0 ? '#F43F5E' : '#3B82F6') : '#475569';
+
+      let psychoHTML = '';
+      // Risk Aversion — bipolar
+      psychoHTML += '<div class="psycho-card full">' +
+        '<div class="psycho-header"><span class="psycho-label">Risk Aversion Index</span>' +
+        '<span><span class="psycho-value">' + fmt(RA_mean, 2) + '</span>' +
+        '<span class="psycho-sd"> ± ' + fmt(RA_sd, 2) + ' SD</span></span></div>' +
+        '<div class="bipolar-track">' +
+        '<div class="bipolar-fill" style="left:' + raFillLeft + '%;width:' + raFillWidth + '%;background:' + raColor + ';"></div>' +
+        '<div class="bipolar-center-line"></div>' +
+        '<div class="bipolar-needle" style="left:' + raNeedle + '%;"></div>' +
+        '</div>' +
+        '<div class="scale-labels"><span>← Risky (late jump) -1.0</span><span class="optimal">0 · Optimal</span><span>+1.0 Cautious (early jump) →</span></div></div>';
+
+      // Optimal Clearance Efficiency
+      psychoHTML += '<div class="psycho-card">' +
+        '<div class="psycho-header"><span class="psycho-label">Opt. Clearance Efficiency</span>' +
+        '<span><span class="psycho-value" style="color:#10B981;">' + fmt(OCE_mean, 2) + '</span>' +
+        '<span class="psycho-sd"> ± ' + fmt(OCE_sd, 2) + '</span></span></div>' +
+        '<div class="bar-track"><div class="bar-fill bar-oce" style="width:' + pct(OCE_mean) + '%;"></div></div>' +
+        '<div class="scale-labels"><span>Low Efficiency · 0.0</span><span>1.0 · High Efficiency</span></div></div>';
+
+      // Timing Error
+      psychoHTML += '<div class="psycho-card">' +
+        '<div class="psycho-header"><span class="psycho-label">Timing Error (mean)</span>' +
+        '<span><span class="psycho-value" style="color:#CBD5E1;">' + (TE_mean !== null ? (TE_mean >= 0 ? '+' : '') + TE_mean : 'n/a') + '</span>' +
+        '<span class="psycho-sd"> ms</span></span></div>' +
+        '<div style="font-size:11px;color:#475569;margin-top:6px;">Positive = pressed early (pre-peak). Zero = perfectly timed to Topt.</div></div>';
+
+      // Front Efficiency
+      psychoHTML += '<div class="psycho-card">' +
+        '<div class="psycho-header"><span class="psycho-label">Front Efficiency</span>' +
+        '<span><span class="psycho-value" style="color:#F59E0B;">' + fmt(FE_mean, 2) + '</span>' +
+        '<span class="psycho-sd"> ± ' + fmt(FE_sd, 2) + '</span></span></div>' +
+        '<div class="bar-track"><div class="bar-fill bar-front" style="width:' + pct(FE_mean) + '%;"></div></div>' +
+        '<div class="scale-labels"><span>0.0 · Min Margin (efficient)</span><span>1.0 · Max Margin</span></div></div>';
+
+      // Rear Efficiency
+      psychoHTML += '<div class="psycho-card">' +
+        '<div class="psycho-header"><span class="psycho-label">Rear Efficiency</span>' +
+        '<span><span class="psycho-value" style="color:#A78BFA;">' + fmt(RE_mean, 2) + '</span>' +
+        '<span class="psycho-sd"> ± ' + fmt(RE_sd, 2) + '</span></span></div>' +
+        '<div class="bar-track"><div class="bar-fill bar-rear" style="width:' + pct(RE_mean) + '%;"></div></div>' +
+        '<div class="scale-labels"><span>0.0 · Min Margin (efficient)</span><span>1.0 · Max Margin</span></div></div>';
+
+      document.getElementById('end-psycho').innerHTML = psychoHTML;
+
+      // Timing thresholds
+      document.getElementById('end-timing').innerHTML =
+        '<div class="timing-card"><div class="tv">' + (RTmin_ms !== null ? RTmin_ms + ' ms' : 'n/a') + '</div><div class="tl">RTmin (T1)</div><div class="sub">Latest safe keypress</div></div>' +
+        '<div class="timing-card"><div class="tv" style="color:#38BDF8;">409 ms</div><div class="tl">Topt (physics)</div><div class="sub">Peak clearance height</div></div>' +
+        '<div class="timing-card"><div class="tv">' + (RTmax_ms !== null ? RTmax_ms + ' ms' : 'n/a') + '</div><div class="tl">RTmax (T3)</div><div class="sub">Earliest safe keypress</div></div>';
+
+      // Event quotas table
+      const evRows = Object.entries(EV_LABELS).map(([k, l]) => {
+        const n = EV[k] || 0;
+        const quota = k === 'S2b_success_ptero' ? 15 : C.OBS_QUOTA;
+        const met = n >= quota;
+        
+        const isNearmiss = k === 'S3B_nearmiss_airborne';
+        const isAnticipatory = k === 'S3B_anticipatory_airborne';
+        const isSubtype = isNearmiss || isAnticipatory;
+        
+        const cls = isSubtype ? 'nearmiss' : (met ? 'ok' : 'warn');
+        const label = isSubtype ? '<span style="color:#A78BFA;">↳ ' + l + '</span>' : l;
+        const badge = isSubtype
+          ? '<span class="ev-badge nearmiss">' + n + '</span>'
+          : '<span class="ev-badge ' + cls + '">' + n + '/' + quota + (met ? ' ✓' : '') + '</span>';
+        return '<tr><td>' + label + '</td><td class="ev-count">' + badge + '</td></tr>';
+      }).join('');
+      document.getElementById('end-events').innerHTML = evRows;
+    }
+
+    // Draw the pixel dino on the small header icon canvas
+    function drawDinoIcon() {
+      const c = document.getElementById('dino-icon');
+      if (!c) return;
+      const ic = c.getContext('2d');
+      ic.clearRect(0, 0, 80, 70);
+      const col = '#E2E8F0';
+      const baseY = 62;
+      ic.fillStyle = col;
+      // Tail
+      ic.fillRect(0, baseY - 24, 14, 9);
+      ic.fillRect(6, baseY - 17, 8, 6);
+      // Body
+      ic.fillRect(12, baseY - 46, 40, 46);
+      // Neck
+      ic.fillRect(40, baseY - 54, 14, 22);
+      // Head
+      ic.fillRect(38, baseY - 64, 38, 24);
+      // Upper jaw
+      ic.fillRect(66, baseY - 52, 14, 10);
+      // Jaw gap
+      ic.fillStyle = '#111827'; ic.fillRect(66, baseY - 43, 12, 3);
+      ic.fillStyle = col;
+      // Lower jaw
+      ic.fillRect(64, baseY - 42, 12, 7);
+      // Eye
+      ic.fillStyle = '#111827';
+      ic.fillRect(50, baseY - 60, 12, 12);
+      ic.fillStyle = '#38BDF8';
+      ic.fillRect(53, baseY - 57, 7, 7);
+      ic.fillStyle = '#fff';
+      ic.fillRect(54, baseY - 56, 3, 3);
+      ic.fillStyle = col;
+      // Arms
+      ic.fillRect(40, baseY - 30, 12, 5);
+      ic.fillRect(50, baseY - 27, 8, 4);
+      // Legs
+      ic.fillRect(16, baseY - 22, 14, 22);
+      ic.fillRect(14, baseY - 2, 18, 5);
+      ic.fillRect(34, baseY - 14, 14, 14);
+      ic.fillRect(32, baseY - 2, 14, 5);
+    }
+
+    function drawDecorations() {
+      // 1. Draw Welcome screen decoration (Light Mode)
+      const c1 = document.getElementById('welcome-decor');
+      if (c1) {
+        const ctx = c1.getContext('2d');
+        ctx.clearRect(0, 0, 340, 70);
+        // Small cactus
+        drawDecorCactus(ctx, 10, 26, 20, 36, '#16a34a', '#15803d');
+        // Large cactus
+        drawDecorCactus(ctx, 45, 12, 28, 50, '#15803d', '#166534');
+        // Pterodactyl
+        drawDecorPtero(ctx, 90, 22, '#4f46e5', '#4338ca', '#818cf8');
+        // Dino
+        drawDecorDino(ctx, 175, 4, '#534AB7', '#fff', '#38BDF8');
+      }
+
+      // 2. Draw End screen decoration (Dark Mode)
+      const c2 = document.getElementById('end-decor');
+      if (c2) {
+        const ctx = c2.getContext('2d');
+        ctx.clearRect(0, 0, 340, 70);
+        // Small cactus
+        drawDecorCactus(ctx, 10, 26, 20, 36, '#4ade80', '#22c55e');
+        // Large cactus
+        drawDecorCactus(ctx, 45, 12, 28, 50, '#22c55e', '#16a34a');
+        // Pterodactyl
+        drawDecorPtero(ctx, 90, 22, '#818cf8', '#6366f1', '#c7d2fe');
+        // Dino (dark mode style)
+        drawDecorDino(ctx, 175, 4, '#cbd5e1', '#111827', '#38bdf8');
+      }
+    }
+
+    function drawDecorDino(ctx, x, y, col, bgCol, eyeCol) {
+      const baseY = y + 62;
+      ctx.fillStyle = col;
+      // Tail
+      ctx.fillRect(x + 0, baseY - 24, 14, 9);
+      ctx.fillRect(x + 6, baseY - 17, 8, 6);
+      // Body
+      ctx.fillRect(x + 12, baseY - 46, 40, 46);
+      // Neck
+      ctx.fillRect(x + 40, baseY - 54, 14, 22);
+      // Head
+      ctx.fillRect(x + 38, baseY - 64, 38, 24);
+      // Upper jaw
+      ctx.fillRect(x + 66, baseY - 52, 14, 10);
+      // Jaw gap
+      ctx.fillStyle = bgCol; ctx.fillRect(x + 66, baseY - 43, 12, 3);
+      ctx.fillStyle = col;
+      // Lower jaw
+      ctx.fillRect(x + 64, baseY - 42, 12, 7);
+      // Eye
+      ctx.fillStyle = bgCol;
+      ctx.fillRect(x + 50, baseY - 60, 12, 12);
+      ctx.fillStyle = eyeCol;
+      ctx.fillRect(x + 53, baseY - 57, 7, 7);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(x + 54, baseY - 56, 3, 3);
+      ctx.fillStyle = col;
+      // Arms
+      ctx.fillRect(x + 40, baseY - 30, 12, 5);
+      ctx.fillRect(x + 50, baseY - 27, 8, 4);
+      // Legs
+      ctx.fillRect(x + 16, baseY - 22, 14, 22);
+      ctx.fillRect(x + 14, baseY - 2, 18, 5);
+      ctx.fillRect(x + 34, baseY - 14, 14, 14);
+      ctx.fillRect(x + 32, baseY - 2, 14, 5);
+    }
+
+    function drawDecorCactus(ctx, x, y, w, h, fillCol, shadeCol) {
+      ctx.fillStyle = fillCol;
+      ctx.fillRect(x + w / 2 - 4, y, 8, h);
+      ctx.fillRect(x, y + h * 0.25, w / 2 - 2, 6);
+      ctx.fillRect(x, y + h * 0.05, 6, h * 0.22);
+      ctx.fillRect(x + w / 2 + 2, y + h * 0.38, w / 2 - 2, 6);
+      ctx.fillRect(x + w - 6, y + h * 0.18, 6, h * 0.22);
+      ctx.fillStyle = shadeCol;
+      ctx.fillRect(x + w / 2 - 4, y, 3, h);
+    }
+
+    function drawDecorPtero(ctx, x, y, bodyCol, shadeCol, wingCol) {
+      ctx.fillStyle = bodyCol;
+      ctx.fillRect(x + 16, y + 6, 20, 16);          // body
+      ctx.fillRect(x + 6, y + 10, 12, 6);            // tail stub
+      ctx.fillRect(x + 34, y, 16, 14);               // head
+      ctx.fillRect(x + 38, y - 8, 6, 10);            // crest
+      ctx.fillRect(x + 42, y - 12, 4, 6);
+      ctx.fillRect(x + 48, y + 6, 14, 5);            // beak
+      ctx.fillStyle = shadeCol;
+      ctx.fillRect(x + 60, y + 7, 4, 3);             // beak tip
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(x + 40, y + 2, 6, 6);             // eye white
+      ctx.fillStyle = bodyCol;
+      ctx.fillRect(x + 42, y + 3, 3, 3);
+      ctx.fillStyle = '#1e1b4b';
+      ctx.fillRect(x + 43, y + 4, 2, 2);             // pupil
+      // Wings (one up, one down)
+      ctx.fillStyle = wingCol;
+      ctx.fillRect(x + 22, y - 14, 8, 20);           // wing up
+      ctx.fillRect(x + 26, y + 22, 8, 14);           // wing down
+    }
+
+    /*                                                                
+       EXPORT
+                                                                       */
+    function toCSV(arr) {
+      if (!arr.length) return '';
+      const keys = Object.keys(arr[0]);
+      return [keys.join(','), ...arr.map(r => keys.map(k => {
+        const v = r[k];
+        if (v === null || v === undefined) return '';
+        if (typeof v === 'string') return '"' + v.replace(/"/g, '""') + '"';
+        return v;
+      }).join(','))].join('\n');
+    }
+    function dl(content, name, type) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content], { type }));
+      a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }
+
+    /*    Session summary  -  one row per session                     */
+    function buildSessionSummary() {
+      if (!trials.length) return null;
+      const tl = trials;
+      const n = tl.filter(t => t.response_type === 'onset').length;
+      const validTl = tl.filter(t => !t.frame_stutter);
+      const valid_n = validTl.length;
+      const n_stutter = tl.filter(t => t.response_type === 'onset' && t.frame_stutter).length;
+      const succT = validTl.filter(t => t.event_code === 'S2a_success_cactus' || t.event_code === 'S2b_success_ptero' || t.event_code === 'S3_2click_in_air');
+      const n_s6 = validTl.filter(t => t.event_code.startsWith('S6a')).length;
+      const n_s6b = validTl.filter(t => t.event_code.startsWith('S6b')).length;
+      const n_s6c = validTl.filter(t => t.event_code.startsWith('S6c')).length;
+      const n_s6d = validTl.filter(t => t.event_code === 'S6d_conflict_move_duck').length;
+      const n_s6e = validTl.filter(t => t.event_code === 'S6e_conflict_move_jump').length;
+      // RTw_ms_elapsed removed from session summary
+      const effs_front = validTl.filter(t => t.RTw_efficiency_front != null).map(t => t.RTw_efficiency_front);
+      const effs_rear = validTl.filter(t => t.RTw_efficiency_rear != null).map(t => t.RTw_efficiency_rear);
+      const corrRTs = validTl.filter(t => t.event_code === 'S3_2click_in_air' && t.correction_RT_ms != null).map(t => t.correction_RT_ms);
+      const rearClear = validTl.filter(t => t.is_rear_clearance);
+      const t1s = succT.map(t => t.T1_threshold_ms).filter(v => v != null);
+      const tOs = succT.map(t => t.Topt_ms).filter(v => v != null);
+      const t3s = succT.map(t => t.T3_threshold_ms).filter(v => v != null);
+      const sws = succT.map(t => t.safe_window_ms).filter(v => v != null);
+      const tes = succT.map(t => t.timing_error_ms).filter(v => v != null);
+      const wps = succT.map(t => t.window_position).filter(v => v != null && typeof v === 'number');
+      const opts = succT.map(t => t.RTw_efficiency_opt).filter(v => v != null);
+      const favg = a => a.length ? parseFloat((a.reduce((s, v) => s + v, 0) / a.length).toFixed(2)) : null;
+      const fsdv = a => { if (a.length < 2) return null; const m = a.reduce((s, v) => s + v, 0) / a.length; return parseFloat(Math.sqrt(a.reduce((s, v) => s + Math.pow(v - m, 2), 0) / (a.length - 1)).toFixed(2)); };
+      const dur = G.sessionStart ? Math.round(performance.now() - G.sessionStart) : null;
+      const maxSpeed = tl.length ? Math.max(...tl.map(t => t.speed_level_integer || 0)) : C.SPEED_INIT;
+      const fiPerRun = runs.map(r => r.fatigue_index).filter(v => v != null);
+      return [{
+        session_id: sessionId,
+        participant_id: participant.id,
+        participant_name: participant.name,
+        age: participant.age,
+        sex: participant.sex,
+        condition: participant.condition,
+        notes: participant.notes || '',
+        session_date: new Date().toISOString().slice(0, 10),
+        total_runs: runs.length,
+        total_trials: n,
+        n_stutter_trials: n_stutter,
+        stutter_rate: n > 0 ? parseFloat((n_stutter / n).toFixed(4)) : null,
+        session_duration_ms: dur,
+        //    Event counts                                            
+        n_success_cactus: validTl.filter(t => t.event_code === 'S2a_success_cactus').length,
+        n_success_ptero: validTl.filter(t => t.event_code === 'S2b_success_ptero').length,
+        n_total_success: succT.length,
+        n_2click_in_air: validTl.filter(t => t.event_code === 'S3_2click_in_air').length,
+        n_S3A_early: validTl.filter(t => t.s3_subtype === 'S3A_early').length,
+        n_S3B_nearmiss_airborne: validTl.filter(t => t.s3_subtype === 'S3B_nearmiss_airborne').length,
+        n_S3B_anticipatory_airborne: validTl.filter(t => t.s3_subtype === 'S3B_anticipatory_airborne').length,
+        n_S3_redundant: validTl.filter(t => t.s3_subtype === 'S3_redundant').length,
+        S3_early_ratio: validTl.filter(t => t.event_code === 'S3_2click_in_air').length > 0
+          ? parseFloat((validTl.filter(t => t.s3_subtype === 'S3A_early').length / validTl.filter(t => t.event_code === 'S3_2click_in_air').length).toFixed(3)) : null,
+        collision_trajectory_anticipation_index: (() => { const _tl = validTl.filter(t => parseInt(t.speed_level_integer) <= 16); const _nm = _tl.filter(t => t.s3_subtype === 'S3B_nearmiss_airborne').length; const _an = _tl.filter(t => t.s3_subtype === 'S3B_anticipatory_airborne').length; const _rd = _tl.filter(t => t.s3_subtype === 'S3_redundant').length; const _d = _nm + _an + _rd; return _d > 0 ? parseFloat(((_nm + _an) / _d).toFixed(3)) : null; })(),
+        n_collision_front_ascent: n_s6,
+        n_collision_descent: n_s6b,
+        n_collision_no_jump: n_s6c,
+        n_collision_conflict_duck: n_s6d,
+        n_collision_conflict_jump: n_s6e,
+        n_total_collision: n_s6 + n_s6b + n_s6c + n_s6d + n_s6e,
+        collision_rate: (succT.length + n_s6 + n_s6b + n_s6c + n_s6d + n_s6e) > 0
+          ? parseFloat(((n_s6 + n_s6b + n_s6c + n_s6d + n_s6e) / (succT.length + n_s6 + n_s6b + n_s6c + n_s6d + n_s6e)).toFixed(4))
+          : null,
+        success_rate: (succT.length + n_s6 + n_s6b + n_s6c + n_s6d + n_s6e) > 0
+          ? parseFloat((succT.length / (succT.length + n_s6 + n_s6b + n_s6c + n_s6d + n_s6e)).toFixed(4))
+          : null,
+        n_total_cognitive_conflict: n_s6d + n_s6e,
+        cognitive_conflict_rate: (succT.length + n_s6 + n_s6b + n_s6c + n_s6d + n_s6e) > 0
+          ? parseFloat(((n_s6d + n_s6e) / (succT.length + n_s6 + n_s6b + n_s6c + n_s6d + n_s6e)).toFixed(4))
+          : null,
+        //    RTw metrics                                             
+
+        RTw_efficiency_front_mean: favg(effs_front),
+        RTw_efficiency_front_sd: fsdv(effs_front),
+        RTw_efficiency_rear_mean: favg(effs_rear),
+        RTw_efficiency_rear_sd: fsdv(effs_rear),
+        n_rear_clearance: rearClear.length,
+        n_2click_in_air_with_correction: corrRTs.length,
+        correction_RT_mean_ms: favg(corrRTs),
+        correction_RT_sd_ms: fsdv(corrRTs),
+        //    Threshold metrics (successful jumps only)               
+        RTmin_mean_ms: favg(t1s),
+        RTmin_sd_ms: fsdv(t1s),
+        RTopt_mean_ms: favg(tOs),
+        RTopt_sd_ms: 0,  // physics constant  -  Topt fixed by jump arc physics; see timing_error_sd_ms for spread
+        RTmax_mean_ms: favg(t3s),
+        RTmax_sd_ms: fsdv(t3s),
+        safe_window_mean_ms: favg(sws),
+        safe_window_sd_ms: fsdv(sws),
+        timing_error_mean_ms: favg(tes),
+        timing_error_sd_ms: fsdv(tes),
+        window_position_mean: favg(wps),
+        window_position_sd: fsdv(wps),
+        risk_aversion_index_mean: favg(wps),
+        risk_aversion_index_sd: fsdv(wps),
+        RTw_efficiency_opt_mean: favg(opts),
+        RTw_efficiency_opt_sd: fsdv(opts),
+        //    Performance                                             
+        best_run_score: runs.length ? Math.max(...runs.map(r => r.peak_score)) : null,
+        mean_run_score: runs.length ? Math.round(runs.reduce((s, r) => s + r.peak_score, 0) / runs.length) : null,
+        speed_level_max_reached: maxSpeed,
+        fatigue_index_mean: fiPerRun.length ? parseFloat((fiPerRun.reduce((s, v) => s + v, 0) / fiPerRun.length).toFixed(4)) : null,
+        // #39 cognitive load
+        cognitive_load_mean: favg(validTl.filter(t => t.cognitive_load_index != null).map(t => parseFloat(t.cognitive_load_index))),
+        cognitive_load_max: validTl.filter(t => t.cognitive_load_index != null).length ?
+          parseFloat(Math.max(...validTl.map(t => parseFloat(t.cognitive_load_index || 0))).toFixed(4)) : null,
+        // #39 speed-stratified efficiency (strategic: speed<22, reactive: speed>=22)
+        RTw_eff_front_strategic: favg(validTl.filter(t => t.speed_level_integer < 22 && t.RTw_efficiency_front != null).map(t => t.RTw_efficiency_front)),
+        RTw_eff_front_reactive: favg(validTl.filter(t => t.speed_level_integer >= 22 && t.RTw_efficiency_front != null).map(t => t.RTw_efficiency_front)),
+        RTw_eff_rear_strategic: favg(validTl.filter(t => t.speed_level_integer < 22 && t.is_rear_clearance && t.RTw_efficiency_rear != null).map(t => t.RTw_efficiency_rear)),
+        RTw_eff_rear_reactive: favg(validTl.filter(t => t.speed_level_integer >= 22 && t.is_rear_clearance && t.RTw_efficiency_rear != null).map(t => t.RTw_efficiency_rear)),
+        n_strategic_trials: validTl.filter(t => t.speed_level_integer < 22).length,
+        n_reactive_trials: validTl.filter(t => t.speed_level_integer >= 22).length,
+      }];
+    }
+
+    function buildBehavioralOnlyTrials(rawTrials) {
+      const groups = {};
+      rawTrials.forEach(t => {
+        if (t.run_index == null || t.obstacle_onset_t_ms == null) return;
+        const key = t.run_index + "_" + t.obstacle_onset_t_ms;
+        if (!groups[key]) {
+          groups[key] = { onset: null, resolution: null };
+        }
+        if (t.response_type === 'onset') {
+          groups[key].onset = t;
+        } else {
+          groups[key].resolution = t;
+        }
+      });
+
+      const behaviorTrials = [];
+      Object.keys(groups).forEach(key => {
+        const { onset, resolution } = groups[key];
+        if (!onset && !resolution) return;
+
+        const anchor = resolution || onset;
+        const run_idx = parseInt(anchor.run_index);
+        const speed_lvl = parseInt(anchor.speed_level_integer);
+        const cog_load = anchor.cognitive_load_index != null ? parseFloat(anchor.cognitive_load_index) : null;
+        
+        let outcome = 'unresolved';
+        let outcome_code = -1;
+        let decision = 'none';
+        let decision_code = -1;
+        let action_type = 'none';
+        let action_code = -1;
+        let collision_sub = null;
+        let db_jump_type = null;
+        let rt = null;
+
+        if (resolution) {
+          const isColl = resolution.is_collision === true || resolution.is_collision === 'true';
+          outcome = isColl ? 'collision' : 'success';
+          outcome_code = isColl ? 0 : 1;
+          
+          action_type = resolution.response_type || 'none';
+          if (action_type === 'jump') {
+            action_code = 1;
+            decision = 'press';
+            decision_code = 1;
+          } else if (action_type === 'duck') {
+            action_code = 2;
+            decision = 'press';
+            decision_code = 1;
+          } else {
+            action_code = 0;
+            decision = 'non-press';
+            decision_code = 0;
+          }
+          
+          collision_sub = resolution.collision_subtype || null;
+          db_jump_type = resolution.s3_subtype || null;
+          
+          if (resolution.keypress_t_ms != null && resolution.obstacle_onset_t_ms != null) {
+            rt = Math.round(parseFloat(resolution.keypress_t_ms) - parseFloat(resolution.obstacle_onset_t_ms));
+          }
+        }
+
+        const obstacle_t = anchor.obstacle_type || '';
+        const ptero_h = anchor.ptero_height_type || null;
+        
+        const isDbJump = resolution ? (resolution.is_2click_in_air === true || resolution.is_2click_in_air === 'true') : false;
+        const db_jump_code = resolution ? (isDbJump ? 1 : 0) : -1;
+
+        behaviorTrials.push({
+          session_id: anchor.session_id || '',
+          participant_id: anchor.participant_id || '',
+          obstacle_type: obstacle_t,
+          ptero_height: ptero_h,
+          decision: decision,
+          action_type: action_type,
+          outcome: outcome,
+          collision_subtype: collision_sub,
+          double_jump_type: db_jump_type,
+
+          run_index: run_idx,
+          trial_index: parseInt(anchor.trial_index),
+          speed_level: speed_lvl,
+          cognitive_load: cog_load,
+          decision_code: decision_code,
+          outcome_code: outcome_code,
+          action_code: action_code,
+          response_latency_ms: rt,
+          RTmin_ms: resolution && resolution.T1_threshold_ms != null ? parseFloat(resolution.T1_threshold_ms) : null,
+          RTopt_ms: resolution && resolution.Topt_ms != null ? parseFloat(resolution.Topt_ms) : null,
+          RTmax_ms: resolution && resolution.T3_threshold_ms != null ? parseFloat(resolution.T3_threshold_ms) : null,
+          timing_error_ms: resolution && resolution.timing_error_ms != null ? parseFloat(resolution.timing_error_ms) : null,
+          risk_aversion_index: resolution && resolution.risk_aversion_index != null ? parseFloat(resolution.risk_aversion_index) : null,
+          efficiency_opt: resolution && resolution.RTw_efficiency_opt != null ? parseFloat(resolution.RTw_efficiency_opt) : null,
+          double_jump_code: db_jump_code,
+          obstacle_width_px: parseInt(anchor.obstacle_width_px || 0),
+          obstacle_onset_t_ms: parseInt(anchor.obstacle_onset_t_ms),
+          prev_trial_collision_code: -1
+        });
+      });
+
+      behaviorTrials.sort((a, b) => {
+        if (a.run_index !== b.run_index) return a.run_index - b.run_index;
+        return a.obstacle_onset_t_ms - b.obstacle_onset_t_ms;
+      });
+
+      let currentRun = -1;
+      let sequentialIdx = 0;
+      behaviorTrials.forEach(t => {
+        if (t.run_index !== currentRun) {
+          currentRun = t.run_index;
+          sequentialIdx = 1;
+        } else {
+          sequentialIdx++;
+        }
+        t.trial_index = sequentialIdx;
+      });
+
+      let prevCollision = -1;
+      let prevRun = -1;
+      behaviorTrials.forEach(t => {
+        if (t.run_index !== prevRun) {
+          prevRun = t.run_index;
+          prevCollision = -1;
+        }
+        t.prev_trial_collision_code = prevCollision;
+        prevCollision = (t.outcome_code === 0) ? 1 : 0;
+      });
+
+      return behaviorTrials;
+    }
+
+    function buildBehavioralOnlySummary(rawTrials) {
+      const bhTrials = buildBehavioralOnlyTrials(rawTrials);
+      if (!bhTrials.length) return null;
+
+      const favg = a => a.length ? parseFloat((a.reduce((s, v) => s + v, 0) / a.length).toFixed(2)) : null;
+      const fsdv = a => { if (a.length < 2) return null; const m = a.reduce((s, v) => s + v, 0) / a.length; return parseFloat(Math.sqrt(a.reduce((s, v) => s + Math.pow(v - m, 2), 0) / (a.length - 1)).toFixed(2)); };
+
+      const p = participant || {};
+      const cond = sessionId.split('_')[0] || 'Unknown';
+      const sexVal = p.sex || 'Unknown';
+      const ageVal = p.age || 'Unknown';
+      const handVal = p.handedness || 'Unknown';
+
+      const total = bhTrials.length;
+      const successes = bhTrials.filter(t => t.outcome === 'success');
+      const collisions = bhTrials.filter(t => t.outcome === 'collision');
+      const overallAcc = total > 0 ? successes.length / total : 0;
+
+      const cacti = bhTrials.filter(t => t.obstacle_type.toLowerCase().includes('cactus'));
+      const pteros = bhTrials.filter(t => t.obstacle_type.toLowerCase().includes('ptero'));
+
+      const cactiSuccess = cacti.filter(t => t.outcome === 'success');
+      const cactiAcc = cacti.length > 0 ? cactiSuccess.length / cacti.length : 0;
+
+      const pteroSuccess = pteros.filter(t => t.outcome === 'success');
+      const pteroAvoid = pteros.length > 0 ? pteroSuccess.length / pteros.length : 0;
+
+      const rts = bhTrials.filter(t => t.outcome === 'success' && t.response_latency_ms != null).map(t => t.response_latency_ms);
+      let meanRt = null;
+      let rtJitter = null;
+      if (rts.length > 0) {
+        meanRt = rts.reduce((a, b) => a + b, 0) / rts.length;
+        const variance = rts.reduce((sum, val) => sum + Math.pow(val - meanRt, 2), 0) / rts.length;
+        rtJitter = Math.sqrt(variance);
+      }
+
+      const tes = bhTrials.filter(t => t.timing_error_ms != null).map(t => t.timing_error_ms);
+      let meanTe = null;
+      let teJitter = null;
+      if (tes.length > 0) {
+        meanTe = tes.reduce((a, b) => a + b, 0) / tes.length;
+        const varianceTe = tes.reduce((sum, val) => sum + Math.pow(val - meanTe, 2), 0) / tes.length;
+        teJitter = Math.sqrt(varianceTe);
+      }
+
+      const rais = bhTrials.filter(t => t.risk_aversion_index != null).map(t => t.risk_aversion_index);
+      const meanRai = rais.length > 0 ? rais.reduce((a, b) => a + b, 0) / rais.length : null;
+
+      const effs = bhTrials.filter(t => t.efficiency_opt != null).map(t => t.efficiency_opt);
+      const meanEff = effs.length > 0 ? effs.reduce((a, b) => a + b, 0) / effs.length : null;
+
+      const dbJumps = bhTrials.filter(t => t.double_jump_code === 1);
+      const dbJumpRate = total > 0 ? dbJumps.length / total : 0;
+
+      const colls = bhTrials.filter(t => t.outcome === 'collision');
+      const lapses = colls.filter(t => t.collision_subtype === 'no_jump');
+      const lates = colls.filter(t => ['front_ascending', 'descent'].includes(t.collision_subtype));
+
+      const lapseRate = colls.length > 0 ? lapses.length / colls.length : 0;
+      const lateRate = colls.length > 0 ? lates.length / colls.length : 0;
+
+      const speeds = bhTrials.filter(t => t.speed_level != null).map(t => t.speed_level);
+      const maxSpeed = speeds.length > 0 ? Math.max(...speeds) : 0;
+
+      const cogLoads = bhTrials.filter(t => t.cognitive_load != null).map(t => t.cognitive_load);
+      const maxCogLoad = cogLoads.length > 0 ? Math.max(...cogLoads) : 0;
+
+      return [{
+        session_id: sessionId,
+        participant_id: participantId,
+        condition: cond,
+        sex: sexVal,
+        age: ageVal,
+        handedness: handVal,
+        total_trials: total,
+        total_successes: successes.length,
+        total_collisions: collisions.length,
+        overall_accuracy: Number(overallAcc.toFixed(4)),
+        cacti_total: cacti.length,
+        cacti_successes: cactiSuccess.length,
+        cacti_success_rate: Number(cactiAcc.toFixed(4)),
+        pteros_total: pteros.length,
+        ptero_successes: pteroSuccess.length,
+        ptero_avoid_rate: Number(pteroAvoid.toFixed(4)),
+        mean_response_latency_ms: meanRt != null ? Number(meanRt.toFixed(2)) : '',
+        response_latency_jitter_ms: rtJitter != null ? Number(rtJitter.toFixed(2)) : '',
+        RTmin_mean_ms: favg(bhTrials.filter(t => t.outcome === 'success' && t.RTmin_ms != null).map(t => t.RTmin_ms)),
+        RTmin_sd_ms: fsdv(bhTrials.filter(t => t.outcome === 'success' && t.RTmin_ms != null).map(t => t.RTmin_ms)),
+        RTmax_mean_ms: favg(bhTrials.filter(t => t.outcome === 'success' && t.RTmax_ms != null).map(t => t.RTmax_ms)),
+        RTmax_sd_ms: fsdv(bhTrials.filter(t => t.outcome === 'success' && t.RTmax_ms != null).map(t => t.RTmax_ms)),
+        RTopt_mean_ms: favg(bhTrials.filter(t => t.outcome === 'success' && t.RTopt_ms != null).map(t => t.RTopt_ms)),
+        mean_timing_error_ms: meanTe != null ? Number(meanTe.toFixed(2)) : '',
+        timing_error_jitter_ms: teJitter != null ? Number(teJitter.toFixed(2)) : '',
+        mean_risk_aversion_index: meanRai != null ? Number(meanRai.toFixed(4)) : '',
+        mean_efficiency_opt: meanEff != null ? Number(meanEff.toFixed(4)) : '',
+        double_jump_rate: Number(dbJumpRate.toFixed(4)),
+        collision_trajectory_anticipation_index: (() => { const _tl = bhTrials.filter(t => t.speed_level <= 16); const _nm = _tl.filter(t => t.double_jump_type === 'S3B_nearmiss_airborne').length; const _an = _tl.filter(t => t.double_jump_type === 'S3B_anticipatory_airborne').length; const _rd = _tl.filter(t => t.double_jump_type === 'S3_redundant').length; const _d = _nm + _an + _rd; return _d > 0 ? parseFloat(((_nm + _an) / _d).toFixed(3)) : null; })(),
+        attention_lapse_rate: Number(lapseRate.toFixed(4)),
+        late_press_rate: Number(lateRate.toFixed(4)),
+        max_speed_reached: maxSpeed,
+        max_cognitive_load_reached: Number(maxCogLoad.toFixed(4))
+      }];
+    }
+
+    function buildBehavioralOnlyBinnedSummary(rawTrials) {
+      const bhTrials = buildBehavioralOnlyTrials(rawTrials);
+      if (!bhTrials.length) return null;
+
+      const favg = a => a.length ? parseFloat((a.reduce((s, v) => s + v, 0) / a.length).toFixed(2)) : null;
+      const fsdv = a => { if (a.length < 2) return null; const m = a.reduce((s, v) => s + v, 0) / a.length; return parseFloat(Math.sqrt(a.reduce((s, v) => s + Math.pow(v - m, 2), 0) / (a.length - 1)).toFixed(2)); };
+
+      const speedsMap = {};
+      bhTrials.forEach(t => {
+        if (t.speed_level == null) return;
+        if (!speedsMap[t.speed_level]) speedsMap[t.speed_level] = [];
+        speedsMap[t.speed_level].push(t);
+      });
+
+      const sortedSpeeds = Object.keys(speedsMap).map(Number).sort((a, b) => a - b);
+      const binned = [];
+
+      sortedSpeeds.forEach(speed => {
+        const group = speedsMap[speed];
+        const total = group.length;
+        if (total === 0) return;
+
+        const cogLoads = group.filter(t => t.cognitive_load != null).map(t => t.cognitive_load);
+        const avgCogLoad = cogLoads.length > 0 ? cogLoads.reduce((a, b) => a + b, 0) / cogLoads.length : 0;
+
+        const successes = group.filter(t => t.outcome === 'success');
+        const collisions = group.filter(t => t.outcome === 'collision');
+        const acc = successes.length / total;
+
+        const cacti = group.filter(t => t.obstacle_type.toLowerCase().includes('cactus'));
+        const pteros = group.filter(t => t.obstacle_type.toLowerCase().includes('ptero'));
+
+        const cactiSuccess = cacti.filter(t => t.outcome === 'success');
+        const cactiAcc = cacti.length > 0 ? cactiSuccess.length / cacti.length : 0;
+
+        const pteroSuccess = pteros.filter(t => t.outcome === 'success');
+        const pteroAvoid = pteros.length > 0 ? pteroSuccess.length / pteros.length : 0;
+
+        const rts = group.filter(t => t.outcome === 'success' && t.response_latency_ms != null).map(t => t.response_latency_ms);
+        let meanRt = null;
+        let rtJitter = null;
+        if (rts.length > 0) {
+          meanRt = rts.reduce((a, b) => a + b, 0) / rts.length;
+          const variance = rts.reduce((sum, val) => sum + Math.pow(val - meanRt, 2), 0) / rts.length;
+          rtJitter = Math.sqrt(variance);
+        }
+
+        const tes = group.filter(t => t.timing_error_ms != null).map(t => t.timing_error_ms);
+        let meanTe = null;
+        let teJitter = null;
+        if (tes.length > 0) {
+          meanTe = tes.reduce((a, b) => a + b, 0) / tes.length;
+          const varianceTe = tes.reduce((sum, val) => sum + Math.pow(val - meanTe, 2), 0) / tes.length;
+          teJitter = Math.sqrt(varianceTe);
+        }
+
+        const rais = group.filter(t => t.risk_aversion_index != null).map(t => t.risk_aversion_index);
+        const meanRai = rais.length > 0 ? rais.reduce((a, b) => a + b, 0) / rais.length : null;
+
+        const effs = group.filter(t => t.efficiency_opt != null).map(t => t.efficiency_opt);
+        const meanEff = effs.length > 0 ? effs.reduce((a, b) => a + b, 0) / effs.length : null;
+
+        const dbJumps = group.filter(t => t.double_jump_code === 1);
+        const dbJumpRate = dbJumps.length / total;
+
+        const colls = group.filter(t => t.outcome === 'collision');
+        const lapses = colls.filter(t => t.collision_subtype === 'no_jump');
+        const lates = colls.filter(t => ['front_ascending', 'descent'].includes(t.collision_subtype));
+
+        const lapseRate = colls.length > 0 ? lapses.length / colls.length : 0;
+        const lateRate = colls.length > 0 ? lates.length / colls.length : 0;
+
+        binned.push({
+          session_id: sessionId,
+          participant_id: participantId,
+          speed_level: speed,
+          cognitive_load: Number(avgCogLoad.toFixed(4)),
+          total_trials: total,
+          total_successes: successes.length,
+          total_collisions: collisions.length,
+          accuracy: Number(acc.toFixed(4)),
+          cacti_total: cacti.length,
+          cacti_successes: cactiSuccess.length,
+          cacti_success_rate: Number(cactiAcc.toFixed(4)),
+          pteros_total: pteros.length,
+          ptero_successes: pteroSuccess.length,
+          ptero_avoid_rate: Number(pteroAvoid.toFixed(4)),
+          mean_response_latency_ms: meanRt != null ? Number(meanRt.toFixed(2)) : '',
+          response_latency_jitter_ms: rtJitter != null ? Number(rtJitter.toFixed(2)) : '',
+          RTmin_mean_ms: favg(successes.filter(t => t.RTmin_ms != null).map(t => t.RTmin_ms)),
+          RTmin_sd_ms: fsdv(successes.filter(t => t.RTmin_ms != null).map(t => t.RTmin_ms)),
+          RTmax_mean_ms: favg(successes.filter(t => t.RTmax_ms != null).map(t => t.RTmax_ms)),
+          RTmax_sd_ms: fsdv(successes.filter(t => t.RTmax_ms != null).map(t => t.RTmax_ms)),
+          RTopt_mean_ms: favg(successes.filter(t => t.RTopt_ms != null).map(t => t.RTopt_ms)),
+          mean_timing_error_ms: meanTe != null ? Number(meanTe.toFixed(2)) : '',
+          timing_error_jitter_ms: teJitter != null ? Number(teJitter.toFixed(2)) : '',
+          mean_risk_aversion_index: meanRai != null ? Number(meanRai.toFixed(4)) : '',
+          mean_efficiency_opt: meanEff != null ? Number(meanEff.toFixed(4)) : '',
+          double_jump_rate: Number(dbJumpRate.toFixed(4)),
+          collision_trajectory_anticipation_index: speed <= 16 ? (() => { const _nm = group.filter(t => t.double_jump_type === 'S3B_nearmiss_airborne').length; const _an = group.filter(t => t.double_jump_type === 'S3B_anticipatory_airborne').length; const _rd = group.filter(t => t.double_jump_type === 'S3_redundant').length; const _d = _nm + _an + _rd; return _d > 0 ? parseFloat(((_nm + _an) / _d).toFixed(3)) : null; })() : null,
+          attention_lapse_rate: Number(lapseRate.toFixed(4)),
+          late_press_rate: Number(lateRate.toFixed(4))
+        });
+      });
+
+      return binned;
+    }
+
+    function exportTrialCSV() { dl(toCSV(trials), sessionId + '_trials.csv', 'text/csv'); }
+    function exportBehaviorOnlyCSV() { dl(toCSV(buildBehavioralOnlyTrials(trials)), sessionId + '_behavior_only_trials.csv', 'text/csv'); }
+    function exportBehaviorOnlySummaryCSV() {
+      const summ = buildBehavioralOnlySummary(trials);
+      if (summ) dl(toCSV(summ), sessionId + '_behavior_only_summary.csv', 'text/csv');
+    }
+    function exportBehaviorOnlyBinnedSummaryCSV() {
+      const binned = buildBehavioralOnlyBinnedSummary(trials);
+      if (binned) dl(toCSV(binned), sessionId + '_behavior_only_binned_summary.csv', 'text/csv');
+    }
+    function exportAll() {
+      dl(toCSV(trials), sessionId + '_trials.csv', 'text/csv');
+      const sessSumm = buildSessionSummary();
+      if (sessSumm) setTimeout(() => dl(toCSV(sessSumm), sessionId + '_session_summary.csv', 'text/csv'), 150);
+      setTimeout(() => dl(toCSV(runs), sessionId + '_runs.csv', 'text/csv'), 300);
+      setTimeout(() => dl(toCSV(buildBehavioralOnlyTrials(trials)), sessionId + '_behavior_only_trials.csv', 'text/csv'), 450);
+      const behSumm = buildBehavioralOnlySummary(trials);
+      if (behSumm) setTimeout(() => dl(toCSV(behSumm), sessionId + '_behavior_only_summary.csv', 'text/csv'), 600);
+      const behBinned = buildBehavioralOnlyBinnedSummary(trials);
+      if (behBinned) setTimeout(() => dl(toCSV(behBinned), sessionId + '_behavior_only_binned_summary.csv', 'text/csv'), 750);
+      setTimeout(() => {
+        const meta = {
+          session_id: sessionId, participant,
+          session_date: new Date().toISOString(),
+          total_paused_ms: Math.round(G.totalPausedMs),
+          paradigm: 'DinoNeuro v2.7', version: '2.7', phase: 'A',
+          seed: C.SEED, quota_target: C.OBS_QUOTA,
+          session_max_minutes: 20, practice_minutes: 2,
+          screen_resolution: window.screen.width + 'x' + window.screen.height,
+          canvas_size: C.W + 'x' + C.H, browser: navigator.userAgent,
+          physics: {
+            speed_init: C.SPEED_INIT, speed_max: C.SPEED_MAX,
+            speed_accel: C.SPEED_ACCEL, gravity: C.GRAVITY,
+            jump_vel: C.JUMP_VEL, double_jump_vel_cap: C.DOUBLE_JUMP_VEL_CAP,
+            fps: C.FPS,
+          },
+          event_codes: {
+            S1a: 'Cactus onset', S1b: 'Pterodactyl onset (oddball)',
+            S2a: 'Successful jump  -  cactus', S2b: 'Successful avoid  -  pterodactyl',
+            S3: '2click in air (double jump cleared obstacle)',
+            S4: 'Premature recovery (ground second press cleared obstacle)',
+            S5: 'Failed recovery (second press, collision still occurred)',
+            S6: 'Collision (no recovery attempted)', S7: 'Speed increment',
+          },
+          event_counts: EV, speed_log: speedLog, runs_summary: runs,
+        };
+        dl(JSON.stringify(meta, null, 2), sessionId + '_session.json', 'application/json');
+      }, 800);
+    }
+
+    // Initialize welcome screen decorations on page load
+    drawDecorations();
+  </script>
+
+  <div id="err-display" style="display:none"></div>
+</body>
+
+</html>
